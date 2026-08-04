@@ -1,0 +1,112 @@
+name: zen_khata
+description: "Zen Khata — A digital business ledger & accounting app by Zenvyro Labs."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # ── Supabase ──────────────────────────────────────────────────────────────
+  supabase_flutter: ^2.8.4          # Auth, Postgres, Realtime, Storage
+
+  # ── State Management ──────────────────────────────────────────────────────
+  flutter_riverpod: ^2.6.1          # Core Riverpod
+  riverpod_annotation: ^2.6.1       # @riverpod annotations
+
+  # ── Navigation ────────────────────────────────────────────────────────────
+  go_router: ^14.8.1                # Declarative routing + redirects
+
+  # ── Local / Offline Storage ───────────────────────────────────────────────
+  hive_flutter: ^1.1.0              # Flutter wrapper for Hive
+  hive: ^2.2.3                      # NoSQL local database
+
+  # ── Firebase ──────────────────────────────────────────────────────────────
+  firebase_core: ^3.12.1
+  firebase_messaging: ^15.2.4       # FCM push notifications
+
+  # ── ML Kit (on-device, no network) ───────────────────────────────────────
+  google_mlkit_text_recognition: ^0.13.0   # ID card OCR (shares commons ^0.9.x)
+  google_mlkit_face_detection: ^0.11.0     # Liveness check (shares commons ^0.9.x)
+
+  # ── Camera & Media ────────────────────────────────────────────────────────
+  camera: ^0.11.0+2
+  image_picker: ^1.1.2
+  image_cropper: ^9.1.0
+
+  # ── Charts ────────────────────────────────────────────────────────────────
+  fl_chart: ^0.70.2                 # Dashboard income/expense graphs
+
+  # ── Export ────────────────────────────────────────────────────────────────
+  pdf: ^3.11.1
+  printing: ^5.13.2
+  excel: ^4.0.6                     # Excel export
+  path_provider: ^2.1.5
+
+  # ── Sharing ───────────────────────────────────────────────────────────────
+  share_plus: ^10.1.4
+  qr_flutter: ^4.1.0                # QR code generation
+
+  # ── Security ──────────────────────────────────────────────────────────────
+  flutter_secure_storage: ^10.3.1    # Secure token storage
+  local_auth: ^2.3.0                # Biometric authentication
+  encrypt: ^5.0.3                   # AES encryption for local sensitive data
+
+  # ── Network ───────────────────────────────────────────────────────────────
+  connectivity_plus: ^6.1.4         # Online/offline detection
+  dio: ^5.8.0+1                     # HTTP client for Gemini Vision edge fn
+
+  # ── Contacts ──────────────────────────────────────────────────────────────
+  flutter_contacts: ^1.1.9+1        # Import phone contacts for party creation
+
+  # ── Voice ─────────────────────────────────────────────────────────────────
+  speech_to_text: ^7.0.0            # Voice note → text (Cash Book)
+
+  # ── Permissions ───────────────────────────────────────────────────────────
+  permission_handler: ^12.0.0+1
+
+  # ── i18n & Formatting ─────────────────────────────────────────────────────
+  intl: ^0.19.0
+
+  # ── UI & Fonts ────────────────────────────────────────────────────────────
+  google_fonts: ^6.2.1
+  flutter_animate: ^4.5.2           # Micro-animations
+  cached_network_image: ^3.4.1      # Efficient remote image loading
+
+  # ── Utilities ─────────────────────────────────────────────────────────────
+  uuid: ^4.5.1                      # UUID for local-first record IDs
+
+  # ── Serialization / Models ───────────────────────────────────────
+  freezed_annotation: ^2.4.4        # @freezed immutable models
+  json_annotation: ^4.9.0           # @JsonSerializable DTOs
+
+  cupertino_icons: ^1.0.8
+  crypto: ^3.0.7
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^5.0.0
+
+  # ── Code Generation ───────────────────────────────────────────────
+  build_runner: ^2.4.15
+  riverpod_generator: ^2.6.3        # Generates providers from @riverpod
+  freezed: ^2.5.7                   # Generates .freezed.dart (compatible with freezed_annotation ^2.4.4)
+  json_serializable: ^6.9.0         # Generates .g.dart for JSON
+  # NOTE: hive_generator omitted — conflicts with riverpod_generator's source_gen dependency.
+  # Hive type adapters are registered manually using raw Map<dynamic,dynamic> storage.
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/images/
+    - assets/icons/
+    - assets/fonts/
+
+  # Google Fonts are loaded via the google_fonts package — no manual font
+  # declaration needed. Only add here if you bundle custom fonts locally.

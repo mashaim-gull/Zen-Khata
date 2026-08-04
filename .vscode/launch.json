@@ -1,0 +1,32 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Zen Khata (debug)",
+      "request": "launch",
+      "type": "dart",
+      "toolArgs": [
+        "--dart-define-from-file=config/dart-defines.json"
+      ]
+    },
+    {
+      "name": "Zen Khata (profile)",
+      "request": "launch",
+      "type": "dart",
+      "flutterMode": "profile",
+      "toolArgs": [
+        "--dart-define-from-file=config/dart-defines.json"
+      ]
+    },
+    {
+      "name": "Zen Khata (release)",
+      "request": "launch",
+      "type": "dart",
+      "flutterMode": "release",
+      "toolArgs": [
+        "--dart-define-from-file=config/dart-defines.json",
+        "--dart-define=IS_PRODUCTION=true"
+      ]
+    }
+  ]
+}
