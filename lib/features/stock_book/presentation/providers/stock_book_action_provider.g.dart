@@ -6,7 +6,7 @@ part of 'stock_book_action_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$stockBookActionHash() => r'1ffe48b845d1b17a2853e9054947eb682c711286';
+String _$stockBookActionHash() => r'8aaa9ceb7e52948f0af4edbd775b02725b7b1e1e';
 
 /// See also [StockBookAction].
 @ProviderFor(StockBookAction)

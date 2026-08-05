@@ -187,6 +187,18 @@ class PartyRemoteDataSource {
     }
   }
 
+  Future<void> restoreTransaction(String id) async {
+    try {
+      await _client.from('transactions').update({
+        'is_deleted': false,
+      }).eq('id', id);
+    } on PostgrestException catch (e) {
+      throw ServerException(message: e.message);
+    } catch (e) {
+      throw ServerException(message: e.toString());
+    }
+  }
+
   Future<String> uploadReceipt({
     required String uid,
     required List<int> imageBytes,

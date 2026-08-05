@@ -6,7 +6,7 @@ part of 'bills_action_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$billsActionHash() => r'89ad2bc4502cbfb10e659bc1a4a8168cae99b4c7';
+String _$billsActionHash() => r'2d5381da775cd60a878c0a970ac2b2cd9f6c4ae1';
 
 /// See also [BillsAction].
 @ProviderFor(BillsAction)

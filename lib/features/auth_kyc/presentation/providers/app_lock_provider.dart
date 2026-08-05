@@ -2,8 +2,11 @@ library;
 
 import 'dart:convert';
 import 'package:crypto/crypto.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+import '../../../settings/presentation/providers/settings_provider.dart';
 
 part 'app_lock_provider.g.dart';
 
@@ -39,21 +42,51 @@ class AppLockState {
 }
 
 @Riverpod(keepAlive: true)
-class AppLockNotifier extends _$AppLockNotifier {
+class AppLockNotifier extends _$AppLockNotifier with WidgetsBindingObserver {
   final _storage = const FlutterSecureStorage();
   static const _pinHashKey = 'zen_khata_pin_hash';
   static const _saltKey = 'zen_khata_pin_salt';
 
+  DateTime? _backgroundTime;
+
   @override
   AppLockState build() {
     _init();
+
+    WidgetsBinding.instance.addObserver(this);
+    ref.onDispose(() {
+      WidgetsBinding.instance.removeObserver(this);
+    });
+
     return const AppLockState(status: AppLockStatus.loading);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState appState) {
+    if (appState == AppLifecycleState.paused || appState == AppLifecycleState.inactive) {
+      final isEnabled = ref.read(appLockEnabledNotifierProvider);
+      if (state.status == AppLockStatus.unlocked && isEnabled) {
+        _backgroundTime = DateTime.now();
+      }
+    } else if (appState == AppLifecycleState.resumed) {
+      if (_backgroundTime != null) {
+        final elapsed = DateTime.now().difference(_backgroundTime!);
+        if (elapsed > const Duration(seconds: 30)) {
+          state = state.copyWith(status: AppLockStatus.locked);
+        }
+        _backgroundTime = null;
+      }
+    }
   }
 
   Future<void> _init() async {
     final hash = await _storage.read(key: _pinHashKey);
+    final isLockEnabled = ref.read(appLockEnabledNotifierProvider);
+    
     if (hash == null) {
       state = state.copyWith(status: AppLockStatus.setup);
+    } else if (!isLockEnabled) {
+      state = state.copyWith(status: AppLockStatus.unlocked);
     } else {
       state = state.copyWith(status: AppLockStatus.locked);
     }
@@ -114,6 +147,11 @@ class AppLockNotifier extends _$AppLockNotifier {
         return false;
       }
     }
+  }
+
+  /// Unlocks the app via biometric authentication.
+  void unlockWithBiometrics() {
+    state = state.copyWith(status: AppLockStatus.unlocked, failedAttempts: 0);
   }
 
   /// Called after successful OTP re-verification to force a PIN reset

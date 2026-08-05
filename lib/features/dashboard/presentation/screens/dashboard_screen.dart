@@ -7,6 +7,8 @@ import 'package:intl/intl.dart';
 import '../../../cash_book/presentation/providers/cash_book_list_provider.dart';
 import '../../../../routing/route_names.dart';
 import '../../../../shared/widgets/zenvyro_footer.dart';
+import '../../../../shared/widgets/export_bottom_sheet.dart';
+import '../../../../core/services/export_service.dart';
 import '../../domain/entities/activity_log_item.dart';
 import '../providers/dashboard_provider.dart';
 
@@ -29,12 +31,37 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       appBar: AppBar(
         title: Row(
           children: [
-            Image.asset('assets/images/zenvyro_logo.png', height: 28),
+            Icon(
+              Icons.account_balance_wallet_rounded,
+              color: theme.colorScheme.primary,
+            ),
             const SizedBox(width: 8),
             const Text('Business Dashboard'),
           ],
         ),
         actions: [
+          IconButton(
+            onPressed: () {
+              final stats = statsAsync.valueOrNull;
+              if (stats != null) {
+                showExportBottomSheet(
+                  context,
+                  onExportPdf: () {
+                    ref.read(exportServiceProvider).exportDashboardReportPdf(
+                      _reportType, 0.0, stats.totalReceivable, stats.totalPayable, stats.netCashBalance
+                    );
+                  },
+                  onExportExcel: () {
+                    ref.read(exportServiceProvider).exportDashboardReportExcel(
+                      _reportType, 0.0, stats.totalReceivable, stats.totalPayable, stats.netCashBalance
+                    );
+                  },
+                );
+              }
+            },
+            icon: const Icon(Icons.download_rounded),
+            tooltip: 'Export Report',
+          ),
           IconButton(
             icon: const Icon(Icons.refresh_rounded),
             onPressed: () {
@@ -145,7 +172,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             Expanded(
               child: Card(
                 elevation: 1,
-                color: Colors.green.shade50.withOpacity(0.4),
+                color: Colors.green.shade50.withValues(alpha: 0.4),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                   side: BorderSide(color: Colors.green.shade100, width: 0.5),
@@ -179,7 +206,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             Expanded(
               child: Card(
                 elevation: 1,
-                color: Colors.amber.shade50.withOpacity(0.4),
+                color: Colors.amber.shade50.withValues(alpha: 0.4),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                   side: BorderSide(color: Colors.amber.shade100, width: 0.5),
@@ -227,8 +254,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: 8,
+              runSpacing: 8,
               children: [
                 Text(
                   'Cash Flow Trends',
@@ -238,9 +267,18 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 ),
                 SegmentedButton<String>(
                   segments: const [
-                    ButtonSegment(value: 'Daily', label: Text('Daily', style: TextStyle(fontSize: 10))),
-                    ButtonSegment(value: 'Weekly', label: Text('Weekly', style: TextStyle(fontSize: 10))),
-                    ButtonSegment(value: 'Monthly', label: Text('Monthly', style: TextStyle(fontSize: 10))),
+                    ButtonSegment(
+                      value: 'Daily',
+                      label: Text('Daily', style: TextStyle(fontSize: 10)),
+                    ),
+                    ButtonSegment(
+                      value: 'Weekly',
+                      label: Text('Weekly', style: TextStyle(fontSize: 10)),
+                    ),
+                    ButtonSegment(
+                      value: 'Monthly',
+                      label: Text('Monthly', style: TextStyle(fontSize: 10)),
+                    ),
                   ],
                   selected: {_reportType},
                   onSelectionChanged: (set) {
@@ -249,7 +287,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   showSelectedIcon: false,
                   style: SegmentedButton.styleFrom(
                     visualDensity: VisualDensity.compact,
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    minimumSize: const Size(0, 32),
                   ),
                 ),
               ],
@@ -351,10 +390,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     if (stats.lowStockItems.isEmpty) {
       return Card(
         elevation: 0.5,
-        color: Colors.green.shade50.withOpacity(0.2),
+        color: Colors.green.shade50.withValues(alpha: 0.2),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: Colors.green.shade100.withOpacity(0.5), width: 0.5),
+          side: BorderSide(color: Colors.green.shade100.withValues(alpha: 0.5), width: 0.5),
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -377,7 +416,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
     return Card(
       elevation: 1,
-      color: Colors.red.shade50.withOpacity(0.3),
+      color: Colors.red.shade50.withValues(alpha: 0.3),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(color: Colors.red.shade100, width: 0.5),

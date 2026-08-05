@@ -171,3 +171,84 @@ Future<PlatformStats> platformStats(Ref ref) async {
   if (failure != null) throw failure;
   return stats!;
 }
+
+// ── Businesses ───────────────────────────────────────────────────────────────
+
+@riverpod
+Future<List<Map<String, dynamic>>> adminBusinessList(
+  Ref ref, {
+  String? search,
+  int page = 0,
+}) async {
+  final repo = ref.watch(adminRepositoryProvider);
+  final (rows, failure) = await repo.fetchAllBusinesses(search: search, page: page);
+  if (failure != null) throw failure;
+  return rows;
+}
+
+// ── Transactions ─────────────────────────────────────────────────────────────
+
+@riverpod
+Future<List<Map<String, dynamic>>> adminTransactionList(
+  Ref ref, {
+  String? search,
+  int page = 0,
+}) async {
+  final repo = ref.watch(adminRepositoryProvider);
+  final (rows, failure) = await repo.fetchAllTransactions(search: search, page: page);
+  if (failure != null) throw failure;
+  return rows;
+}
+
+// ── App Settings ─────────────────────────────────────────────────────────────
+
+@riverpod
+Future<Map<String, String>> adminAppSettings(Ref ref) async {
+  final repo = ref.watch(adminRepositoryProvider);
+  final (settings, failure) = await repo.getAppSettings();
+  if (failure != null) throw failure;
+  return settings;
+}
+
+@riverpod
+class AppSettingsActionNotifier extends _$AppSettingsActionNotifier {
+  @override
+  AsyncValue<void> build() => const AsyncValue.data(null);
+
+  Future<bool> updateSetting(String key, String value) async {
+    state = const AsyncValue.loading();
+    final repo = ref.read(adminRepositoryProvider);
+    final failure = await repo.updateAppSetting(key: key, value: value);
+    if (failure != null) {
+      state = AsyncValue.error(failure, StackTrace.current);
+      return false;
+    }
+    ref.invalidate(adminAppSettingsProvider);
+    state = const AsyncValue.data(null);
+    return true;
+  }
+}
+
+// ── Announcements ────────────────────────────────────────────────────────────
+
+@riverpod
+class AnnouncementActionNotifier extends _$AnnouncementActionNotifier {
+  @override
+  AsyncValue<void> build() => const AsyncValue.data(null);
+
+  Future<bool> post(String title, String body, String sentBy) async {
+    state = const AsyncValue.loading();
+    final repo = ref.read(adminRepositoryProvider);
+    final failure = await repo.postAnnouncement(
+      title: title,
+      body: body,
+      sentBy: sentBy,
+    );
+    if (failure != null) {
+      state = AsyncValue.error(failure, StackTrace.current);
+      return false;
+    }
+    state = const AsyncValue.data(null);
+    return true;
+  }
+}

@@ -72,12 +72,22 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      // Brand logo
-                      Image.asset(
-                        'assets/images/zenvyro_logo.png',
+                      Container(
                         width: 120,
                         height: 120,
-                        fit: BoxFit.contain,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.15),
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.3),
+                            width: 2,
+                          ),
+                        ),
+                        child: const Icon(
+                          Icons.account_balance_wallet_rounded,
+                          size: 64,
+                          color: Colors.white,
+                        ),
                       )
                           .animate()
                           .scale(

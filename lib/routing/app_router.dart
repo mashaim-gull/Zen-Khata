@@ -33,6 +33,7 @@ import '../features/auth_kyc/presentation/screens/splash_screen.dart';
 import '../features/auth_kyc/presentation/screens/email_input_screen.dart';
 import '../features/auth_kyc/presentation/screens/otp_verify_screen.dart';
 import '../features/auth_kyc/presentation/screens/pin_screen.dart';
+import '../features/auth_kyc/presentation/screens/app_lock_screen.dart';
 import '../features/auth_kyc/presentation/screens/profile_setup_screen.dart';
 import '../features/auth_kyc/presentation/screens/kyc_status_screen.dart';
 import '../features/dashboard/presentation/screens/home_shell.dart';
@@ -54,7 +55,12 @@ import '../features/admin/presentation/screens/admin_dashboard_screen.dart';
 import '../features/admin/presentation/screens/admin_kyc_queue_screen.dart';
 import '../features/admin/presentation/screens/admin_kyc_detail_screen.dart';
 import '../features/admin/presentation/screens/admin_users_screen.dart';
+import '../features/admin/presentation/screens/admin_businesses_screen.dart';
+import '../features/admin/presentation/screens/admin_transactions_screen.dart';
+import '../features/admin/presentation/screens/admin_settings_screen.dart';
+import '../features/admin/presentation/screens/admin_announcements_screen.dart';
 import '../features/settings/presentation/screens/settings_screen.dart';
+import '../features/settings/presentation/screens/more_options_screen.dart';
 import '../shared/widgets/coming_soon_screen.dart';
 import 'route_names.dart';
 
@@ -172,7 +178,7 @@ GoRouter appRouter(Ref ref) {
       ),
       GoRoute(
         path: RouteNames.pinUnlock,
-        builder: (context, state) => const PinScreen(isSetup: false),
+        builder: (context, state) => const AppLockScreen(),
       ),
       GoRoute(
         path: RouteNames.profileSetup,
@@ -255,7 +261,7 @@ GoRouter appRouter(Ref ref) {
             routes: [
               GoRoute(
                 path: RouteNames.more,
-                builder: (context, state) => const MoreTabStub(),
+                builder: (context, state) => const MoreOptionsScreen(),
                 routes: [
                   GoRoute(
                     path: 'bills',
@@ -296,6 +302,12 @@ GoRouter appRouter(Ref ref) {
                   GoRoute(
                     path: 'payments',
                     builder: (context, state) => const PaymentsScreen(),
+                    routes: [
+                      GoRoute(
+                        path: 'qr',
+                        builder: (context, state) => const PaymentsScreen(),
+                      ),
+                    ],
                   ),
                   GoRoute(
                     path: 'settings',
@@ -306,6 +318,16 @@ GoRouter appRouter(Ref ref) {
             ],
           ),
         ],
+      ),
+
+      // ── Payments & QR Top-level Routes ──────────────────────────────
+      GoRoute(
+        path: RouteNames.payments,
+        builder: (context, state) => const PaymentsScreen(),
+      ),
+      GoRoute(
+        path: RouteNames.qrPay,
+        builder: (context, state) => const PaymentsScreen(),
       ),
 
       // ── Admin Panel ──────────────────────────────────────────────────
@@ -332,33 +354,27 @@ GoRouter appRouter(Ref ref) {
           ),
           GoRoute(
             path: 'businesses',
-            builder: (context, state) =>
-                const ComingSoonScreen(featureName: 'Businesses', phase: 8),
+            builder: (context, state) => const AdminBusinessesScreen(),
           ),
           GoRoute(
             path: 'transactions',
-            builder: (context, state) => const ComingSoonScreen(
-                featureName: 'All Transactions', phase: 8),
+            builder: (context, state) => const AdminTransactionsScreen(),
           ),
           GoRoute(
             path: 'banners',
-            builder: (context, state) =>
-                const ComingSoonScreen(featureName: 'Banners', phase: 8),
+            builder: (context, state) => const AdminSettingsScreen(),
           ),
           GoRoute(
             path: 'announcements',
-            builder: (context, state) => const ComingSoonScreen(
-                featureName: 'Announcements', phase: 8),
+            builder: (context, state) => const AdminAnnouncementsScreen(),
           ),
           GoRoute(
             path: 'push',
-            builder: (context, state) => const ComingSoonScreen(
-                featureName: 'Push Notifications', phase: 8),
+            builder: (context, state) => const AdminAnnouncementsScreen(),
           ),
           GoRoute(
             path: 'app-settings',
-            builder: (context, state) =>
-                const ComingSoonScreen(featureName: 'App Settings', phase: 8),
+            builder: (context, state) => const AdminSettingsScreen(),
           ),
           GoRoute(
             path: 'reports',

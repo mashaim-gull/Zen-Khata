@@ -11,6 +11,8 @@ import '../widgets/cash_entry_card.dart';
 import '../widgets/cash_summary_header.dart';
 import '../widgets/add_cash_entry_bottom_sheet.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../shared/widgets/export_bottom_sheet.dart';
+import '../../../../core/services/export_service.dart';
 
 class CashBookScreen extends ConsumerStatefulWidget {
   const CashBookScreen({super.key});
@@ -38,6 +40,24 @@ class _CashBookScreenState extends ConsumerState<CashBookScreen> {
       appBar: AppBar(
         title: const Text('Cash Book'),
         actions: [
+          IconButton(
+            onPressed: () {
+              final entries = entriesAsync.valueOrNull;
+              if (entries != null) {
+                showExportBottomSheet(
+                  context,
+                  onExportPdf: () {
+                    ref.read(exportServiceProvider).exportCashBookPdf(entries);
+                  },
+                  onExportExcel: () {
+                    ref.read(exportServiceProvider).exportCashBookExcel(entries);
+                  },
+                );
+              }
+            },
+            icon: const Icon(Icons.download_rounded),
+            tooltip: 'Export',
+          ),
           IconButton(
             onPressed: () => ref.read(cashBookListProvider.notifier).refresh(),
             icon: const Icon(Icons.refresh_rounded),

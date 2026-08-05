@@ -24,6 +24,7 @@ abstract class CashBookRepository {
     required DateTime entryDate,
   });
   Future<Failure?> softDeleteCashEntry(String id);
+  Future<Failure?> restoreCashEntry(String id);
   Future<String?> uploadReceipt({
     required String uid,
     required List<int> bytes,

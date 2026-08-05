@@ -9,6 +9,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
 
   # ── Supabase ──────────────────────────────────────────────────────────────
   supabase_flutter: ^2.8.4          # Auth, Postgres, Realtime, Storage
@@ -69,7 +71,7 @@ dependencies:
   permission_handler: ^12.0.0+1
 
   # ── i18n & Formatting ─────────────────────────────────────────────────────
-  intl: ^0.19.0
+  intl: ^0.20.2
 
   # ── UI & Fonts ────────────────────────────────────────────────────────────
   google_fonts: ^6.2.1
@@ -85,6 +87,8 @@ dependencies:
 
   cupertino_icons: ^1.0.8
   crypto: ^3.0.7
+  flutter_local_notifications: ^20.1.0
+  timezone: ^0.10.1
 
 dev_dependencies:
   flutter_test:
@@ -101,6 +105,7 @@ dev_dependencies:
   # Hive type adapters are registered manually using raw Map<dynamic,dynamic> storage.
 
 flutter:
+  generate: true
   uses-material-design: true
 
   assets:

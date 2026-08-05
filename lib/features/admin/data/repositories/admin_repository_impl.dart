@@ -102,4 +102,91 @@ class AdminRepositoryImpl implements AdminRepository {
       return (null, ServerFailure(message: e.message));
     }
   }
+
+  // ── Businesses ─────────────────────────────────────────────────────────────
+
+  @override
+  Future<(List<Map<String, dynamic>>, Failure?)> fetchAllBusinesses({
+    String? search,
+    int page = 0,
+    int pageSize = 20,
+  }) async {
+    try {
+      final rows = await _dataSource.fetchAllBusinesses(
+        search: search,
+        page: page,
+        pageSize: pageSize,
+      );
+      return (rows, null);
+    } on ServerException catch (e) {
+      return (<Map<String, dynamic>>[], ServerFailure(message: e.message));
+    }
+  }
+
+  // ── Transactions ───────────────────────────────────────────────────────────
+
+  @override
+  Future<(List<Map<String, dynamic>>, Failure?)> fetchAllTransactions({
+    String? search,
+    int page = 0,
+    int pageSize = 20,
+  }) async {
+    try {
+      final rows = await _dataSource.fetchAllTransactions(
+        search: search,
+        page: page,
+        pageSize: pageSize,
+      );
+      return (rows, null);
+    } on ServerException catch (e) {
+      return (<Map<String, dynamic>>[], ServerFailure(message: e.message));
+    }
+  }
+
+  // ── App Settings ───────────────────────────────────────────────────────────
+
+  @override
+  Future<(Map<String, String>, Failure?)> getAppSettings() async {
+    try {
+      final settings = await _dataSource.getAppSettings();
+      return (settings, null);
+    } on ServerException catch (e) {
+      return (<String, String>{}, ServerFailure(message: e.message));
+    }
+  }
+
+  @override
+  Future<Failure?> updateAppSetting({
+    required String key,
+    required String value,
+  }) async {
+    try {
+      await _dataSource.updateAppSetting(key: key, value: value);
+      return null;
+    } on ServerException catch (e) {
+      return ServerFailure(message: e.message);
+    }
+  }
+
+  // ── Announcements ──────────────────────────────────────────────────────────
+
+  @override
+  Future<Failure?> postAnnouncement({
+    required String title,
+    required String body,
+    String targetAudience = 'all',
+    required String sentBy,
+  }) async {
+    try {
+      await _dataSource.postAnnouncement(
+        title: title,
+        body: body,
+        targetAudience: targetAudience,
+        sentBy: sentBy,
+      );
+      return null;
+    } on ServerException catch (e) {
+      return ServerFailure(message: e.message);
+    }
+  }
 }

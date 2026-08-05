@@ -6,7 +6,7 @@ part of 'app_lock_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$appLockNotifierHash() => r'c9d6b8ef03b08c47a62a048add1ba7e346fe4788';
+String _$appLockNotifierHash() => r'7fcc92def2d2121386a278c8fc293c4d7f44418f';
 
 /// See also [AppLockNotifier].
 @ProviderFor(AppLockNotifier)

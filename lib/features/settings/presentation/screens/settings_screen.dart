@@ -12,6 +12,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/constants/app_constants.dart';
+import 'package:zen_khata/l10n/app_localizations.dart';
 import '../../../auth_kyc/presentation/providers/sign_in_provider.dart';
 import '../providers/settings_provider.dart';
 
@@ -53,6 +55,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           _phoneController.text = (data['phone'] as String?) ?? '';
           _addressController.text = (data['address'] as String?) ?? '';
         });
+        
+        // Cache the biometric state in local settings provider
+        ref.read(appLockEnabledNotifierProvider.notifier).setLockEnabled(
+              data['biometric_enabled'] as bool? ?? false,
+            );
       }
     } catch (_) {}
   }
@@ -123,8 +130,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final themeMode = ref.watch(themeModeNotifierProvider);
-    final biometricEnabled =
-        (_profileData?['biometric_enabled'] as bool?) ?? false;
+    final biometricEnabled = ref.watch(appLockEnabledNotifierProvider);
+    final locale = ref.watch(appLocaleNotifierProvider);
+    final l10n = AppLocalizations.of(context)!;
+
     final email = (_profileData?['email'] as String?) ?? '—';
     final name = (_nameController.text.isEmpty
         ? (_profileData?['full_name'] as String?) ?? '?'
@@ -133,7 +142,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'Settings',
+          l10n.settings,
           style: GoogleFonts.inter(fontWeight: FontWeight.w700),
         ),
         actions: [
@@ -238,25 +247,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               const Divider(height: 1),
               _SettingsTile(
                 icon: Icons.fingerprint_rounded,
-                label: 'Biometric Unlock',
-                subtitle: 'Use fingerprint or face to unlock',
+                label: l10n.biometricLock,
+                subtitle: l10n.biometricLockDesc,
                 onTap: null,
                 trailing: Switch.adaptive(
                   value: biometricEnabled,
                   onChanged: (v) async {
-                    final client = Supabase.instance.client;
-                    final userId = client.auth.currentUser?.id;
-                    if (userId == null) return;
-                    try {
-                      await client.from('profiles').update(
-                          {'biometric_enabled': v}).eq('id', userId);
-                      setState(() {
-                        _profileData = {
-                          ..._profileData ?? {},
-                          'biometric_enabled': v,
-                        };
-                      });
-                    } catch (_) {}
+                    await ref.read(appLockEnabledNotifierProvider.notifier).setLockEnabled(v);
+                    setState(() {
+                      _profileData = {
+                        ..._profileData ?? {},
+                        'biometric_enabled': v,
+                      };
+                    });
                   },
                 ),
               ),
@@ -277,6 +280,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 subtitle: _themeLabel(themeMode),
                 trailing: null,
                 onTap: () => _showThemePicker(context, ref, themeMode),
+              ),
+              const Divider(height: 1),
+              _SettingsTile(
+                icon: Icons.language_rounded,
+                label: l10n.language,
+                subtitle: locale.languageCode == 'ur' ? 'اردو (Urdu)' : 'English',
+                onTap: null,
+                trailing: Switch.adaptive(
+                  value: locale.languageCode == 'ur',
+                  onChanged: (v) {
+                    ref.read(appLocaleNotifierProvider.notifier).setLocale(
+                      v ? const Locale('ur') : const Locale('en'),
+                    );
+                  },
+                ),
               ),
             ],
           ),

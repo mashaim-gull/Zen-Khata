@@ -538,6 +538,330 @@ final platformStatsProvider = AutoDisposeFutureProvider<PlatformStats>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef PlatformStatsRef = AutoDisposeFutureProviderRef<PlatformStats>;
+String _$adminBusinessListHash() => r'79596a6f1011d809edfe3fe735192d5e1c6da2ff';
+
+/// See also [adminBusinessList].
+@ProviderFor(adminBusinessList)
+const adminBusinessListProvider = AdminBusinessListFamily();
+
+/// See also [adminBusinessList].
+class AdminBusinessListFamily
+    extends Family<AsyncValue<List<Map<String, dynamic>>>> {
+  /// See also [adminBusinessList].
+  const AdminBusinessListFamily();
+
+  /// See also [adminBusinessList].
+  AdminBusinessListProvider call({
+    String? search,
+    int page = 0,
+  }) {
+    return AdminBusinessListProvider(
+      search: search,
+      page: page,
+    );
+  }
+
+  @override
+  AdminBusinessListProvider getProviderOverride(
+    covariant AdminBusinessListProvider provider,
+  ) {
+    return call(
+      search: provider.search,
+      page: provider.page,
+    );
+  }
+
+  static const Iterable<ProviderOrFamily>? _dependencies = null;
+
+  @override
+  Iterable<ProviderOrFamily>? get dependencies => _dependencies;
+
+  static const Iterable<ProviderOrFamily>? _allTransitiveDependencies = null;
+
+  @override
+  Iterable<ProviderOrFamily>? get allTransitiveDependencies =>
+      _allTransitiveDependencies;
+
+  @override
+  String? get name => r'adminBusinessListProvider';
+}
+
+/// See also [adminBusinessList].
+class AdminBusinessListProvider
+    extends AutoDisposeFutureProvider<List<Map<String, dynamic>>> {
+  /// See also [adminBusinessList].
+  AdminBusinessListProvider({
+    String? search,
+    int page = 0,
+  }) : this._internal(
+          (ref) => adminBusinessList(
+            ref as AdminBusinessListRef,
+            search: search,
+            page: page,
+          ),
+          from: adminBusinessListProvider,
+          name: r'adminBusinessListProvider',
+          debugGetCreateSourceHash:
+              const bool.fromEnvironment('dart.vm.product')
+                  ? null
+                  : _$adminBusinessListHash,
+          dependencies: AdminBusinessListFamily._dependencies,
+          allTransitiveDependencies:
+              AdminBusinessListFamily._allTransitiveDependencies,
+          search: search,
+          page: page,
+        );
+
+  AdminBusinessListProvider._internal(
+    super._createNotifier, {
+    required super.name,
+    required super.dependencies,
+    required super.allTransitiveDependencies,
+    required super.debugGetCreateSourceHash,
+    required super.from,
+    required this.search,
+    required this.page,
+  }) : super.internal();
+
+  final String? search;
+  final int page;
+
+  @override
+  Override overrideWith(
+    FutureOr<List<Map<String, dynamic>>> Function(AdminBusinessListRef provider)
+        create,
+  ) {
+    return ProviderOverride(
+      origin: this,
+      override: AdminBusinessListProvider._internal(
+        (ref) => create(ref as AdminBusinessListRef),
+        from: from,
+        name: null,
+        dependencies: null,
+        allTransitiveDependencies: null,
+        debugGetCreateSourceHash: null,
+        search: search,
+        page: page,
+      ),
+    );
+  }
+
+  @override
+  AutoDisposeFutureProviderElement<List<Map<String, dynamic>>> createElement() {
+    return _AdminBusinessListProviderElement(this);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is AdminBusinessListProvider &&
+        other.search == search &&
+        other.page == page;
+  }
+
+  @override
+  int get hashCode {
+    var hash = _SystemHash.combine(0, runtimeType.hashCode);
+    hash = _SystemHash.combine(hash, search.hashCode);
+    hash = _SystemHash.combine(hash, page.hashCode);
+
+    return _SystemHash.finish(hash);
+  }
+}
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+mixin AdminBusinessListRef
+    on AutoDisposeFutureProviderRef<List<Map<String, dynamic>>> {
+  /// The parameter `search` of this provider.
+  String? get search;
+
+  /// The parameter `page` of this provider.
+  int get page;
+}
+
+class _AdminBusinessListProviderElement
+    extends AutoDisposeFutureProviderElement<List<Map<String, dynamic>>>
+    with AdminBusinessListRef {
+  _AdminBusinessListProviderElement(super.provider);
+
+  @override
+  String? get search => (origin as AdminBusinessListProvider).search;
+  @override
+  int get page => (origin as AdminBusinessListProvider).page;
+}
+
+String _$adminTransactionListHash() =>
+    r'7ac40d70d3a40a9eee3fcbfca9684697dba53f09';
+
+/// See also [adminTransactionList].
+@ProviderFor(adminTransactionList)
+const adminTransactionListProvider = AdminTransactionListFamily();
+
+/// See also [adminTransactionList].
+class AdminTransactionListFamily
+    extends Family<AsyncValue<List<Map<String, dynamic>>>> {
+  /// See also [adminTransactionList].
+  const AdminTransactionListFamily();
+
+  /// See also [adminTransactionList].
+  AdminTransactionListProvider call({
+    String? search,
+    int page = 0,
+  }) {
+    return AdminTransactionListProvider(
+      search: search,
+      page: page,
+    );
+  }
+
+  @override
+  AdminTransactionListProvider getProviderOverride(
+    covariant AdminTransactionListProvider provider,
+  ) {
+    return call(
+      search: provider.search,
+      page: provider.page,
+    );
+  }
+
+  static const Iterable<ProviderOrFamily>? _dependencies = null;
+
+  @override
+  Iterable<ProviderOrFamily>? get dependencies => _dependencies;
+
+  static const Iterable<ProviderOrFamily>? _allTransitiveDependencies = null;
+
+  @override
+  Iterable<ProviderOrFamily>? get allTransitiveDependencies =>
+      _allTransitiveDependencies;
+
+  @override
+  String? get name => r'adminTransactionListProvider';
+}
+
+/// See also [adminTransactionList].
+class AdminTransactionListProvider
+    extends AutoDisposeFutureProvider<List<Map<String, dynamic>>> {
+  /// See also [adminTransactionList].
+  AdminTransactionListProvider({
+    String? search,
+    int page = 0,
+  }) : this._internal(
+          (ref) => adminTransactionList(
+            ref as AdminTransactionListRef,
+            search: search,
+            page: page,
+          ),
+          from: adminTransactionListProvider,
+          name: r'adminTransactionListProvider',
+          debugGetCreateSourceHash:
+              const bool.fromEnvironment('dart.vm.product')
+                  ? null
+                  : _$adminTransactionListHash,
+          dependencies: AdminTransactionListFamily._dependencies,
+          allTransitiveDependencies:
+              AdminTransactionListFamily._allTransitiveDependencies,
+          search: search,
+          page: page,
+        );
+
+  AdminTransactionListProvider._internal(
+    super._createNotifier, {
+    required super.name,
+    required super.dependencies,
+    required super.allTransitiveDependencies,
+    required super.debugGetCreateSourceHash,
+    required super.from,
+    required this.search,
+    required this.page,
+  }) : super.internal();
+
+  final String? search;
+  final int page;
+
+  @override
+  Override overrideWith(
+    FutureOr<List<Map<String, dynamic>>> Function(
+            AdminTransactionListRef provider)
+        create,
+  ) {
+    return ProviderOverride(
+      origin: this,
+      override: AdminTransactionListProvider._internal(
+        (ref) => create(ref as AdminTransactionListRef),
+        from: from,
+        name: null,
+        dependencies: null,
+        allTransitiveDependencies: null,
+        debugGetCreateSourceHash: null,
+        search: search,
+        page: page,
+      ),
+    );
+  }
+
+  @override
+  AutoDisposeFutureProviderElement<List<Map<String, dynamic>>> createElement() {
+    return _AdminTransactionListProviderElement(this);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is AdminTransactionListProvider &&
+        other.search == search &&
+        other.page == page;
+  }
+
+  @override
+  int get hashCode {
+    var hash = _SystemHash.combine(0, runtimeType.hashCode);
+    hash = _SystemHash.combine(hash, search.hashCode);
+    hash = _SystemHash.combine(hash, page.hashCode);
+
+    return _SystemHash.finish(hash);
+  }
+}
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+mixin AdminTransactionListRef
+    on AutoDisposeFutureProviderRef<List<Map<String, dynamic>>> {
+  /// The parameter `search` of this provider.
+  String? get search;
+
+  /// The parameter `page` of this provider.
+  int get page;
+}
+
+class _AdminTransactionListProviderElement
+    extends AutoDisposeFutureProviderElement<List<Map<String, dynamic>>>
+    with AdminTransactionListRef {
+  _AdminTransactionListProviderElement(super.provider);
+
+  @override
+  String? get search => (origin as AdminTransactionListProvider).search;
+  @override
+  int get page => (origin as AdminTransactionListProvider).page;
+}
+
+String _$adminAppSettingsHash() => r'770864789d5f45186fa795cc22e5f582d7d3059a';
+
+/// See also [adminAppSettings].
+@ProviderFor(adminAppSettings)
+final adminAppSettingsProvider =
+    AutoDisposeFutureProvider<Map<String, String>>.internal(
+  adminAppSettings,
+  name: r'adminAppSettingsProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$adminAppSettingsHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+@Deprecated('Will be removed in 3.0. Use Ref instead')
+// ignore: unused_element
+typedef AdminAppSettingsRef = AutoDisposeFutureProviderRef<Map<String, String>>;
 String _$kycActionNotifierHash() => r'5345f0a9f0acc39746781f29ada48f036a096b4b';
 
 /// See also [KycActionNotifier].
@@ -570,5 +894,39 @@ final userBlockNotifierProvider =
 );
 
 typedef _$UserBlockNotifier = Notifier<AsyncValue<void>>;
+String _$appSettingsActionNotifierHash() =>
+    r'18d5ac6be8f03a47686f94dc9bf21717faa506b5';
+
+/// See also [AppSettingsActionNotifier].
+@ProviderFor(AppSettingsActionNotifier)
+final appSettingsActionNotifierProvider = AutoDisposeNotifierProvider<
+    AppSettingsActionNotifier, AsyncValue<void>>.internal(
+  AppSettingsActionNotifier.new,
+  name: r'appSettingsActionNotifierProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$appSettingsActionNotifierHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+typedef _$AppSettingsActionNotifier = AutoDisposeNotifier<AsyncValue<void>>;
+String _$announcementActionNotifierHash() =>
+    r'5a287398d1acc85b478b5929e30eb66146efe310';
+
+/// See also [AnnouncementActionNotifier].
+@ProviderFor(AnnouncementActionNotifier)
+final announcementActionNotifierProvider = AutoDisposeNotifierProvider<
+    AnnouncementActionNotifier, AsyncValue<void>>.internal(
+  AnnouncementActionNotifier.new,
+  name: r'announcementActionNotifierProvider',
+  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
+      ? null
+      : _$announcementActionNotifierHash,
+  dependencies: null,
+  allTransitiveDependencies: null,
+);
+
+typedef _$AnnouncementActionNotifier = AutoDisposeNotifier<AsyncValue<void>>;
 // ignore_for_file: type=lint
 // ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member, deprecated_member_use_from_same_package

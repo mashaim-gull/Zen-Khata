@@ -38,16 +38,31 @@ class AdminRemoteDataSource {
     required String status,
   }) async {
     try {
-      // Note: Supabase JS-style join — requires FK relationship configured.
-      // Falls back gracefully if join columns are null.
-      final rows = await _client
-          .from('kyc_submissions')
-          .select('*, profiles!user_id(full_name, email)')
-          .eq('status', status)
-          .order('created_at', ascending: false);
+      List<dynamic> rows;
+      try {
+        rows = await _client
+            .from('kyc_submissions')
+            .select('*, profiles!user_id(full_name, email)')
+            .eq('status', status)
+            .order('created_at', ascending: false);
+      } on PostgrestException catch (e) {
+        if (e.message.contains('created_at')) {
+          rows = await _client
+              .from('kyc_submissions')
+              .select('*, profiles!user_id(full_name, email)')
+              .eq('status', status);
+        } else {
+          rethrow;
+        }
+      }
 
       return rows.map((row) {
         final profile = row['profiles'] as Map<String, dynamic>?;
+        final rawCreatedAt = row['created_at'] as String?;
+        final submittedAt = rawCreatedAt != null
+            ? DateTime.tryParse(rawCreatedAt) ?? DateTime.now()
+            : DateTime.now();
+
         return KycSubmissionEntity(
           id: row['id'] as String,
           userId: row['user_id'] as String,
@@ -58,9 +73,7 @@ class AdminRemoteDataSource {
           backImagePath: (row['back_image_path'] as String?) ?? '',
           selfiePath: (row['selfie_image_path'] as String?) ?? '',
           status: row['status'] as String,
-          submittedAt: DateTime.parse(
-              row['created_at'] as String? ??
-                  DateTime.now().toIso8601String()),
+          submittedAt: submittedAt,
           rejectionReason: row['rejection_reason'] as String?,
           userEmail: profile?['email'] as String?,
           userName: profile?['full_name'] as String?,
@@ -208,6 +221,108 @@ class AdminRemoteDataSource {
       );
     } on PostgrestException catch (e) {
       throw ServerException(message: 'Stats fetch failed: ${e.message}');
+    }
+  }
+
+  // ── Businesses ────────────────────────────────────────────────────────────
+
+  Future<List<Map<String, dynamic>>> fetchAllBusinesses({
+    String? search,
+    int page = 0,
+    int pageSize = 20,
+  }) async {
+    try {
+      var query = _client
+          .from('businesses')
+          .select('*, profiles!owner_id(full_name, email)');
+
+      if (search != null && search.isNotEmpty) {
+        query = query.ilike('name', '%$search%');
+      }
+
+      final rows = await query
+          .order('created_at', ascending: false)
+          .range(page * pageSize, (page + 1) * pageSize - 1);
+      return List<Map<String, dynamic>>.from(rows);
+    } on PostgrestException catch (e) {
+      throw ServerException(message: 'Businesses fetch failed: ${e.message}');
+    }
+  }
+
+  // ── Transactions ──────────────────────────────────────────────────────────
+
+  Future<List<Map<String, dynamic>>> fetchAllTransactions({
+    String? search,
+    int page = 0,
+    int pageSize = 20,
+  }) async {
+    try {
+      // In a real app we might join parties and businesses
+      var query = _client
+          .from('transactions')
+          .select('*, parties(name), businesses(name)');
+
+      if (search != null && search.isNotEmpty) {
+        query = query.ilike('description', '%$search%');
+      }
+
+      final rows = await query
+          .order('created_at', ascending: false)
+          .range(page * pageSize, (page + 1) * pageSize - 1);
+
+      return List<Map<String, dynamic>>.from(rows);
+    } on PostgrestException catch (e) {
+      throw ServerException(message: 'Transactions fetch failed: ${e.message}');
+    }
+  }
+
+  // ── App Settings ──────────────────────────────────────────────────────────
+
+  Future<Map<String, String>> getAppSettings() async {
+    try {
+      final rows = await _client.from('app_settings').select('key, value');
+      final map = <String, String>{};
+      for (final row in rows) {
+        map[row['key'] as String] = row['value'] as String;
+      }
+      return map;
+    } on PostgrestException catch (e) {
+      throw ServerException(message: 'App Settings fetch failed: ${e.message}');
+    }
+  }
+
+  Future<void> updateAppSetting({
+    required String key,
+    required String value,
+  }) async {
+    try {
+      await _client
+          .from('app_settings')
+          .upsert({'key': key, 'value': value});
+    } on PostgrestException catch (e) {
+      throw ServerException(
+          message: 'App Settings update failed: ${e.message}');
+    }
+  }
+
+  // ── Announcements ─────────────────────────────────────────────────────────
+
+  Future<void> postAnnouncement({
+    required String title,
+    required String body,
+    String targetAudience = 'all',
+    required String sentBy,
+  }) async {
+    try {
+      await _client.from('announcements').insert({
+        'title': title,
+        'body': body,
+        'target_audience': targetAudience,
+        'sent_by': sentBy,
+      });
+    } on PostgrestException catch (e) {
+      throw ServerException(
+          message: 'Announcement post failed: ${e.message}');
     }
   }
 }

@@ -91,6 +91,18 @@ class CashBookRemoteDataSource {
     }
   }
 
+  Future<void> restoreCashEntry(String id) async {
+    try {
+      await _client.from('cash_book_entries').update({
+        'is_deleted': false,
+      }).eq('id', id);
+    } on PostgrestException catch (e) {
+      throw ServerException(message: e.message);
+    } catch (e) {
+      throw ServerException(message: e.toString());
+    }
+  }
+
   Future<String> uploadReceipt({
     required String uid,
     required List<int> imageBytes,

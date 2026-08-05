@@ -71,4 +71,43 @@ abstract class AdminRepository {
   // ── Platform statistics ────────────────────────────────────────────────────
 
   Future<(PlatformStats?, Failure?)> fetchPlatformStats();
+
+  // ── Businesses ─────────────────────────────────────────────────────────────
+
+  /// Paginated read of all businesses across the platform.
+  Future<(List<Map<String, dynamic>>, Failure?)> fetchAllBusinesses({
+    String? search,
+    int page = 0,
+    int pageSize = 20,
+  });
+
+  // ── Transactions ───────────────────────────────────────────────────────────
+
+  /// Paginated read of all global transactions.
+  Future<(List<Map<String, dynamic>>, Failure?)> fetchAllTransactions({
+    String? search,
+    int page = 0,
+    int pageSize = 20,
+  });
+
+  // ── App Settings ───────────────────────────────────────────────────────────
+
+  /// Get all app settings
+  Future<(Map<String, String>, Failure?)> getAppSettings();
+
+  /// Update a specific app setting
+  Future<Failure?> updateAppSetting({
+    required String key,
+    required String value,
+  });
+
+  // ── Announcements ──────────────────────────────────────────────────────────
+
+  /// Create a new global announcement
+  Future<Failure?> postAnnouncement({
+    required String title,
+    required String body,
+    String targetAudience = 'all',
+    required String sentBy,
+  });
 }

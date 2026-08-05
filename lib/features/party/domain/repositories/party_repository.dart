@@ -41,5 +41,6 @@ abstract class PartyRepository {
     required DateTime entryDate,
   });
   Future<Failure?> softDeleteTransaction(String id);
+  Future<Failure?> restoreTransaction(String id);
   Future<String?> uploadReceipt({required String uid, required List<int> bytes, required String fileName});
 }

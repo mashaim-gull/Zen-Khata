@@ -6,7 +6,7 @@ part of 'expense_action_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$expenseActionHash() => r'1892823dfca1f409b572b8f6c0ec06476b9525a7';
+String _$expenseActionHash() => r'490ef5bc6d79b6af7afbdaa9d40205b402ac3621';
 
 /// See also [ExpenseAction].
 @ProviderFor(ExpenseAction)

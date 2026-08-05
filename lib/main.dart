@@ -20,10 +20,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:zen_khata/l10n/app_localizations.dart';
 import 'core/config/env.dart';
 import 'core/constants/app_constants.dart';
 import 'core/storage/hive_service.dart';
 import 'core/theme/app_theme.dart';
+import 'core/services/notification_service.dart';
+import 'features/auth_kyc/presentation/providers/auth_provider.dart';
+import 'features/settings/presentation/providers/settings_provider.dart';
+import 'firebase_options.dart';
 import 'routing/app_router.dart';
 
 part 'main.g.dart';
@@ -73,7 +79,9 @@ Future<void> main() async {
   // Wrap in try/catch so the app doesn't hard-crash during development
   // when the files are not yet present.
   try {
-    await Firebase.initializeApp();
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
   } catch (e) {
     debugPrint(
       '[main] Firebase init skipped (files not yet added): $e',
@@ -95,7 +103,11 @@ Future<void> main() async {
     debug: !Env.isProduction,
   );
 
-  runApp(const ProviderScope(child: ZenKhataApp()));
+  // ── Local Notifications ──────────────────────────────────────────────────
+  final container = ProviderContainer();
+  await container.read(notificationServiceProvider).initialize();
+
+  runApp(UncontrolledProviderScope(container: container, child: const ZenKhataApp()));
 }
 
 // ─── Root widget ──────────────────────────────────────────────────────────────
@@ -107,11 +119,37 @@ class ZenKhataApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
     final themeMode = ref.watch(appThemeModeProvider);
+    final locale = ref.watch(appLocaleNotifierProvider);
+
+    // Listen to auth state changes to sync FCM token
+    ref.listen(appAuthStateProvider, (previous, next) {
+      next.whenData((state) {
+        final notifService = ref.read(notificationServiceProvider);
+        if (state == AppAuthState.authenticated || state == AppAuthState.admin) {
+          notifService.requestPermissionAndSyncToken();
+        } else if (state == AppAuthState.unauthenticated) {
+          notifService.clearToken();
+        }
+      });
+    });
 
     return MaterialApp.router(
       // ── SEO / metadata ────────────────────────────────────────────────
       title: AppConstants.appName,
       debugShowCheckedModeBanner: false,
+
+      // ── i18n / L10n ──────────────────────────────────────────────────
+      locale: locale,
+      localizationsDelegates: [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: const [
+        Locale('en'),
+        Locale('ur'),
+      ],
 
       // ── Theme ─────────────────────────────────────────────────────────
       theme: AppTheme.light,

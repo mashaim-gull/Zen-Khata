@@ -6,7 +6,7 @@ part of 'cash_book_action_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$cashBookActionHash() => r'edae6960372c80bb487d87393e53ec5d6097ccb6';
+String _$cashBookActionHash() => r'ccc2872100c642b88606898c8aee2ddf60fac85a';
 
 /// See also [CashBookAction].
 @ProviderFor(CashBookAction)

@@ -6,7 +6,7 @@ part of 'party_action_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$partyActionHash() => r'8515339073accd51f051f503adbd9ed295d3ea66';
+String _$partyActionHash() => r'27a5d958a279f7e9ca35a349d4d947bc6c438f4b';
 
 /// See also [PartyAction].
 @ProviderFor(PartyAction)

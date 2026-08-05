@@ -163,6 +163,16 @@ class PartyRepositoryImpl implements PartyRepository {
   }
 
   @override
+  Future<Failure?> restoreTransaction(String id) async {
+    try {
+      await _dataSource.restoreTransaction(id);
+      return null;
+    } on ServerException catch (e) {
+      return DatabaseFailure(message: e.message);
+    }
+  }
+
+  @override
   Future<String?> uploadReceipt({required String uid, required List<int> bytes, required String fileName}) async {
     try {
       return await _dataSource.uploadReceipt(

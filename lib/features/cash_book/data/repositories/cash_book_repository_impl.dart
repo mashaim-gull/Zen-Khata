@@ -83,6 +83,16 @@ class CashBookRepositoryImpl implements CashBookRepository {
   }
 
   @override
+  Future<Failure?> restoreCashEntry(String id) async {
+    try {
+      await _dataSource.restoreCashEntry(id);
+      return null;
+    } on ServerException catch (e) {
+      return DatabaseFailure(message: e.message);
+    }
+  }
+
+  @override
   Future<String?> uploadReceipt({
     required String uid,
     required List<int> bytes,

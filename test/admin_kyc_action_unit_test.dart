@@ -85,6 +85,42 @@ class _FakeAdminRepository implements AdminRepository {
         approvedKyc: 0,
         blockedUsers: 0,
       ), null);
+
+  @override
+  Future<(List<Map<String, dynamic>>, Failure?)> fetchAllBusinesses({
+    String? search,
+    int page = 0,
+    int pageSize = 20,
+  }) async =>
+      (<Map<String, dynamic>>[], null);
+
+  @override
+  Future<(List<Map<String, dynamic>>, Failure?)> fetchAllTransactions({
+    String? search,
+    int page = 0,
+    int pageSize = 20,
+  }) async =>
+      (<Map<String, dynamic>>[], null);
+
+  @override
+  Future<(Map<String, String>, Failure?)> getAppSettings() async =>
+      (<String, String>{}, null);
+
+  @override
+  Future<Failure?> updateAppSetting({
+    required String key,
+    required String value,
+  }) async =>
+      null;
+
+  @override
+  Future<Failure?> postAnnouncement({
+    required String title,
+    required String body,
+    String targetAudience = 'all',
+    required String sentBy,
+  }) async =>
+      null;
 }
 
 // ── Tests ─────────────────────────────────────────────────────────────────────

@@ -27,6 +27,10 @@ import '../providers/party_action_provider.dart';
 import '../widgets/transaction_list_item.dart';
 import '../widgets/add_transaction_bottom_sheet.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../shared/widgets/export_bottom_sheet.dart';
+import '../../../../core/services/export_service.dart';
+import 'package:share_plus/share_plus.dart';
+import '../providers/payment_reminder_provider.dart';
 
 class PartyLedgerScreen extends ConsumerWidget {
   const PartyLedgerScreen({super.key, required this.partyId});
@@ -51,6 +55,25 @@ class PartyLedgerScreen extends ConsumerWidget {
           error: (_, __) => const Text('Party'),
         ),
         actions: [
+          IconButton(
+            onPressed: () {
+              final party = partyAsync.valueOrNull;
+              final txns = ledgerAsync.valueOrNull;
+              if (party != null && txns != null) {
+                showExportBottomSheet(
+                  context,
+                  onExportPdf: () {
+                    ref.read(exportServiceProvider).exportLedgerPdf(party, txns);
+                  },
+                  onExportExcel: () {
+                    ref.read(exportServiceProvider).exportLedgerExcel(party, txns);
+                  },
+                );
+              }
+            },
+            icon: const Icon(Icons.download_rounded),
+            tooltip: 'Export',
+          ),
           IconButton(
             onPressed: () =>
                 ref.read(partyLedgerProvider(partyId).notifier).refresh(),
@@ -288,13 +311,13 @@ class _TxnWithBalance {
 
 // ── Balance hero card ─────────────────────────────────────────────────────────
 
-class _BalanceHero extends StatelessWidget {
+class _BalanceHero extends ConsumerWidget {
   const _BalanceHero({required this.party});
 
   final PartyEntity party;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final amtFmt = NumberFormat('#,##,##0.00', 'en_IN');
     final balance = party.balance;
     final isPositive = balance >= 0;
@@ -416,6 +439,86 @@ class _BalanceHero extends StatelessWidget {
                 color: Colors.white.withValues(alpha: 0.9),
               ),
             ),
+          ),
+          const SizedBox(height: 16),
+
+          // Remind Button and Next Reminder
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              TextButton.icon(
+                onPressed: () {
+                  final message = '''
+Assalam-o-Alaikum,
+
+This is a friendly reminder regarding your outstanding balance.
+
+Customer:
+${party.name}
+
+Outstanding Amount:
+Rs. ${amtFmt.format(balance.abs())}
+
+Please clear the payment at your earliest convenience.
+
+Thank you,
+Zen Khata''';
+                  Share.share(message, subject: 'Payment Reminder');
+                },
+                style: TextButton.styleFrom(
+                  backgroundColor: Colors.white.withValues(alpha: 0.2),
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                ),
+                icon: const Icon(Icons.share_rounded, size: 14),
+                label: const Text('Share'),
+              ),
+              const SizedBox(width: 8),
+              TextButton.icon(
+                onPressed: () async {
+                  final date = await showDatePicker(
+                    context: context,
+                    initialDate: DateTime.now().add(const Duration(days: 1)),
+                    firstDate: DateTime.now(),
+                    lastDate: DateTime.now().add(const Duration(days: 365)),
+                  );
+                  if (date != null && context.mounted) {
+                    ref.read(paymentReminderActionProvider.notifier).addReminder(
+                          partyId: party.id,
+                          businessId: party.businessId,
+                          dueDate: date,
+                          title: party.name,
+                          message: 'Reminder to collect Rs. ${amtFmt.format(balance.abs())}',
+                        );
+                  }
+                },
+                style: TextButton.styleFrom(
+                  backgroundColor: Colors.white.withValues(alpha: 0.2),
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                ),
+                icon: const Icon(Icons.notifications_active_rounded, size: 14),
+                label: const Text('Schedule'),
+              ),
+              const Spacer(),
+              ref.watch(paymentReminderListProvider(party.id)).maybeWhen(
+                data: (reminders) {
+                  if (reminders.isEmpty) return const SizedBox.shrink();
+                  final next = reminders.first;
+                  return Row(
+                    children: [
+                      const Icon(Icons.notifications_active_rounded, size: 14, color: Colors.white70),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Due: ${DateFormat('dd MMM').format(next.dueDate)}',
+                        style: GoogleFonts.inter(fontSize: 12, color: Colors.white70),
+                      ),
+                    ],
+                  );
+                },
+                orElse: () => const SizedBox.shrink(),
+              ),
+            ],
           ),
         ],
       ),
