@@ -21,15 +21,18 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
+import '../../domain/entities/transaction_entity.dart';
 import '../providers/party_action_provider.dart';
 import '../providers/party_ledger_provider.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/error/failures.dart';
 
 Future<void> showAddTransactionSheet(
   BuildContext context, {
   required String partyId,
   required String partyType,
   required String transactionType, // 'debit' or 'credit'
+  TransactionEntity? transactionToEdit,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -39,6 +42,7 @@ Future<void> showAddTransactionSheet(
       partyId: partyId,
       partyType: partyType,
       transactionType: transactionType,
+      transactionToEdit: transactionToEdit,
     ),
   );
 }
@@ -48,11 +52,13 @@ class _AddTransactionSheet extends ConsumerStatefulWidget {
     required this.partyId,
     required this.partyType,
     required this.transactionType,
+    this.transactionToEdit,
   });
 
   final String partyId;
   final String partyType;
   final String transactionType;
+  final TransactionEntity? transactionToEdit;
 
   @override
   ConsumerState<_AddTransactionSheet> createState() =>
@@ -71,7 +77,14 @@ class _AddTransactionSheetState extends ConsumerState<_AddTransactionSheet> {
   @override
   void initState() {
     super.initState();
-    _entryDate = DateTime.now();
+    if (widget.transactionToEdit != null) {
+      final t = widget.transactionToEdit!;
+      _amountCtrl.text = t.amount.abs().toStringAsFixed(2);
+      _descCtrl.text = t.description ?? '';
+      _entryDate = t.entryDate;
+    } else {
+      _entryDate = DateTime.now();
+    }
   }
 
   @override
@@ -136,18 +149,28 @@ class _AddTransactionSheetState extends ConsumerState<_AddTransactionSheet> {
           'receipt_${DateTime.now().millisecondsSinceEpoch}.jpg';
     }
 
-    final failure =
-        await ref.read(partyActionProvider.notifier).addTransaction(
-              partyId: widget.partyId,
-              type: widget.transactionType,
-              amount: amount,
-              description: _descCtrl.text.trim().isEmpty
-                  ? null
-                  : _descCtrl.text.trim(),
-              imageBytes: imageBytes,
-              fileName: fileName,
-              entryDate: _entryDate,
-            );
+    Failure? failure;
+    if (widget.transactionToEdit != null) {
+      failure = await ref.read(partyActionProvider.notifier).updateTransaction(
+            id: widget.transactionToEdit!.id,
+            type: widget.transactionType,
+            amount: amount,
+            description: _descCtrl.text.trim().isEmpty ? null : _descCtrl.text.trim(),
+            imageBytes: imageBytes,
+            fileName: fileName,
+            entryDate: _entryDate,
+          );
+    } else {
+      failure = await ref.read(partyActionProvider.notifier).addTransaction(
+            partyId: widget.partyId,
+            type: widget.transactionType,
+            amount: amount,
+            description: _descCtrl.text.trim().isEmpty ? null : _descCtrl.text.trim(),
+            imageBytes: imageBytes,
+            fileName: fileName,
+            entryDate: _entryDate,
+          );
+    }
 
     if (!mounted) return;
     setState(() => _isSubmitting = false);
@@ -221,11 +244,11 @@ class _AddTransactionSheetState extends ConsumerState<_AddTransactionSheet> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          _actionLabel,
+                          widget.transactionToEdit != null ? 'Edit Transaction' : _actionLabel,
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                         Text(
-                          'Record a new transaction',
+                          widget.transactionToEdit != null ? 'Update transaction details' : 'Record a new transaction',
                           style: GoogleFonts.inter(
                             fontSize: 12,
                             color: AppColors.grey500,
@@ -403,7 +426,7 @@ class _AddTransactionSheetState extends ConsumerState<_AddTransactionSheet> {
                               : Icons.arrow_downward_rounded,
                         ),
                   label:
-                      Text(_isSubmitting ? 'Saving…' : 'Save Transaction'),
+                      Text(_isSubmitting ? 'Saving…' : (widget.transactionToEdit != null ? 'Update Transaction' : 'Save Transaction')),
                 ),
               ],
             ),

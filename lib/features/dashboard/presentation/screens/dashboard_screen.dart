@@ -6,20 +6,34 @@ import 'package:intl/intl.dart';
 
 import '../../../cash_book/presentation/providers/cash_book_list_provider.dart';
 import '../../../../routing/route_names.dart';
+import '../../../../shared/widgets/zenvyro_footer.dart';
 import '../../domain/entities/activity_log_item.dart';
 import '../providers/dashboard_provider.dart';
 
-class DashboardScreen extends ConsumerWidget {
+class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends ConsumerState<DashboardScreen> {
+  String _reportType = 'Daily'; // 'Daily', 'Weekly', 'Monthly'
+
+  @override
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final statsAsync = ref.watch(dashboardDataProvider);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Business Dashboard'),
+        title: Row(
+          children: [
+            Image.asset('assets/images/zenvyro_logo.png', height: 28),
+            const SizedBox(width: 8),
+            const Text('Business Dashboard'),
+          ],
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh_rounded),
@@ -69,6 +83,8 @@ class DashboardScreen extends ConsumerWidget {
 
                 // ── 4. Chronological Activity Log feed ──
                 _buildActivityFeed(context, stats),
+                const SizedBox(height: 30),
+                const Center(child: ZenvyroFooter()),
               ],
             ),
           );
@@ -211,11 +227,32 @@ class DashboardScreen extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Cash Flow Trends (Last 7 Days)',
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Cash Flow Trends',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                SegmentedButton<String>(
+                  segments: const [
+                    ButtonSegment(value: 'Daily', label: Text('Daily', style: TextStyle(fontSize: 10))),
+                    ButtonSegment(value: 'Weekly', label: Text('Weekly', style: TextStyle(fontSize: 10))),
+                    ButtonSegment(value: 'Monthly', label: Text('Monthly', style: TextStyle(fontSize: 10))),
+                  ],
+                  selected: {_reportType},
+                  onSelectionChanged: (set) {
+                    setState(() => _reportType = set.first);
+                  },
+                  showSelectedIcon: false,
+                  style: SegmentedButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 24),
             SizedBox(
@@ -526,41 +563,91 @@ class DashboardScreen extends ConsumerWidget {
   // ── Graph Data Preparer ──
   _ChartData _prepareGraphData(WidgetRef ref) {
     final cashEntries = ref.read(cashBookListProvider).value ?? [];
-    
-    // Filter and sort only last 7 days of entries
     final now = DateTime.now();
-    final sevenDaysAgo = DateTime(now.year, now.month, now.day).subtract(const Duration(days: 6));
 
-    final Map<String, _DailySum> dailyData = {};
-    for (int i = 0; i < 7; i++) {
-      final date = sevenDaysAgo.add(Duration(days: i));
-      final dateStr = DateFormat('yyyy-MM-dd').format(date);
-      final label = DateFormat('E').format(date);
-      dailyData[dateStr] = _DailySum(label: label, inflow: 0.0, outflow: 0.0);
-    }
+    final Map<String, _DailySum> dataMap = {};
+    int count = 7;
 
-    for (final entry in cashEntries) {
-      if (entry.isDeleted) continue;
-      final dateStr = DateFormat('yyyy-MM-dd').format(entry.entryDate);
-      if (dailyData.containsKey(dateStr)) {
-        if (entry.type.toLowerCase() == 'income') {
-          dailyData[dateStr]!.inflow += entry.amount;
-        } else if (entry.type.toLowerCase() == 'expense') {
-          dailyData[dateStr]!.outflow += entry.amount;
+    if (_reportType == 'Daily') {
+      count = 7;
+      final start = DateTime(now.year, now.month, now.day).subtract(const Duration(days: 6));
+      for (int i = 0; i < count; i++) {
+        final date = start.add(Duration(days: i));
+        final dateStr = DateFormat('yyyy-MM-dd').format(date);
+        final label = DateFormat('E').format(date);
+        dataMap[dateStr] = _DailySum(label: label, inflow: 0.0, outflow: 0.0);
+      }
+
+      for (final entry in cashEntries) {
+        if (entry.isDeleted) continue;
+        final dateStr = DateFormat('yyyy-MM-dd').format(entry.entryDate);
+        if (dataMap.containsKey(dateStr)) {
+          if (entry.type.toLowerCase() == 'income') {
+            dataMap[dateStr]!.inflow += entry.amount;
+          } else if (entry.type.toLowerCase() == 'expense') {
+            dataMap[dateStr]!.outflow += entry.amount;
+          }
+        }
+      }
+    } else if (_reportType == 'Weekly') {
+      count = 4;
+      final start = DateTime(now.year, now.month, now.day).subtract(const Duration(days: 27));
+      for (int i = 0; i < count; i++) {
+        final date = start.add(Duration(days: i * 7));
+        final end = date.add(const Duration(days: 6));
+        final dateStr = 'W${i + 1}';
+        final label = '${DateFormat('MMM d').format(date)}\n-\n${DateFormat('d').format(end)}';
+        dataMap[dateStr] = _DailySum(label: label, inflow: 0.0, outflow: 0.0);
+      }
+
+      for (final entry in cashEntries) {
+        if (entry.isDeleted) continue;
+        if (entry.entryDate.isBefore(start) || entry.entryDate.isAfter(now)) continue;
+        
+        final diff = entry.entryDate.difference(start).inDays;
+        final weekIdx = (diff / 7).floor();
+        if (weekIdx >= 0 && weekIdx < count) {
+          final dateStr = 'W${weekIdx + 1}';
+          if (entry.type.toLowerCase() == 'income') {
+            dataMap[dateStr]!.inflow += entry.amount;
+          } else if (entry.type.toLowerCase() == 'expense') {
+            dataMap[dateStr]!.outflow += entry.amount;
+          }
+        }
+      }
+    } else if (_reportType == 'Monthly') {
+      count = 6;
+      final start = DateTime(now.year, now.month - 5, 1);
+      for (int i = 0; i < count; i++) {
+        final date = DateTime(start.year, start.month + i, 1);
+        final dateStr = DateFormat('yyyy-MM').format(date);
+        final label = DateFormat('MMM').format(date);
+        dataMap[dateStr] = _DailySum(label: label, inflow: 0.0, outflow: 0.0);
+      }
+
+      for (final entry in cashEntries) {
+        if (entry.isDeleted) continue;
+        final dateStr = DateFormat('yyyy-MM').format(entry.entryDate);
+        if (dataMap.containsKey(dateStr)) {
+          if (entry.type.toLowerCase() == 'income') {
+            dataMap[dateStr]!.inflow += entry.amount;
+          } else if (entry.type.toLowerCase() == 'expense') {
+            dataMap[dateStr]!.outflow += entry.amount;
+          }
         }
       }
     }
 
-    final dailyList = dailyData.values.toList();
-    double maxVal = 1000.0; // Default max limit for spacing
-    for (final day in dailyList) {
-      if (day.inflow > maxVal) maxVal = day.inflow;
-      if (day.outflow > maxVal) maxVal = day.outflow;
+    final dataList = dataMap.values.toList();
+    double maxVal = 1000.0;
+    for (final bin in dataList) {
+      if (bin.inflow > maxVal) maxVal = bin.inflow;
+      if (bin.outflow > maxVal) maxVal = bin.outflow;
     }
 
     return _ChartData(
-      labels: dailyList.map((d) => d.label).toList(),
-      bars: dailyList,
+      labels: dataList.map((d) => d.label).toList(),
+      bars: dataList,
       maxY: maxVal,
     );
   }

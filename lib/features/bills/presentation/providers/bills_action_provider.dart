@@ -99,4 +99,69 @@ class BillsAction extends _$BillsAction {
     state = const AsyncData(null);
     return null;
   }
+
+  Future<Failure?> updateBill({
+    required BillEntity existingBill,
+    required String billNumber,
+    required String partyId,
+    required DateTime dueDate,
+    String? notes,
+    required double amount,
+    required double amountPaid,
+    required List<Map<String, dynamic>> itemsList,
+  }) async {
+    state = const AsyncLoading();
+
+    final status = amountPaid == amount
+        ? 'paid'
+        : (amountPaid > 0 ? 'partial' : 'unpaid');
+
+    final updatedBill = existingBill.copyWith(
+      billNumber: billNumber,
+      partyId: partyId,
+      status: status,
+      dueDate: dueDate,
+      notes: notes,
+      amount: amount,
+      amountPaid: amountPaid,
+    );
+
+    final items = itemsList.map((i) {
+      return BillItemEntity(
+        id: i['id'] as String? ?? const Uuid().v4(),
+        billId: existingBill.id,
+        quantity: (i['quantity'] as num).toDouble(),
+        description: i['description'] as String,
+        unitPrice: (i['unitPrice'] as num).toDouble(),
+      );
+    }).toList();
+
+    final repo = ref.read(billsRepositoryProvider);
+    final failure = await repo.updateBill(updatedBill, items);
+
+    if (failure != null) {
+      state = AsyncError(failure.message, StackTrace.current);
+      return failure;
+    }
+
+    ref.read(billsListProvider.notifier).refresh();
+    state = const AsyncData(null);
+    return null;
+  }
+
+  Future<Failure?> softDeleteBill(String billId) async {
+    state = const AsyncLoading();
+
+    final repo = ref.read(billsRepositoryProvider);
+    final failure = await repo.softDeleteBill(billId);
+
+    if (failure != null) {
+      state = AsyncError(failure.message, StackTrace.current);
+      return failure;
+    }
+
+    ref.read(billsListProvider.notifier).refresh();
+    state = const AsyncData(null);
+    return null;
+  }
 }

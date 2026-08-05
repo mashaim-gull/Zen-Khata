@@ -73,4 +73,45 @@ class BillsRepositoryImpl implements BillsRepository {
       return DatabaseFailure(message: e.message);
     }
   }
+
+  @override
+  Future<Failure?> updateBill(BillEntity bill, List<BillItemEntity> items) async {
+    try {
+      final billModel = BillModel(
+        id: bill.id,
+        businessId: bill.businessId,
+        createdAt: bill.createdAt,
+        billNumber: bill.billNumber,
+        partyId: bill.partyId,
+        status: bill.status,
+        dueDate: bill.dueDate,
+        notes: bill.notes,
+        amount: bill.amount,
+        amountPaid: bill.amountPaid,
+        isDeleted: bill.isDeleted,
+      );
+      final itemModels = items.map((i) => BillItemModel(
+        id: i.id,
+        billId: i.billId,
+        quantity: i.quantity,
+        description: i.description,
+        unitPrice: i.unitPrice,
+      )).toList();
+
+      await _dataSource.updateBill(billModel, itemModels);
+      return null;
+    } on ServerException catch (e) {
+      return DatabaseFailure(message: e.message);
+    }
+  }
+
+  @override
+  Future<Failure?> softDeleteBill(String id) async {
+    try {
+      await _dataSource.softDeleteBill(id);
+      return null;
+    } on ServerException catch (e) {
+      return DatabaseFailure(message: e.message);
+    }
+  }
 }

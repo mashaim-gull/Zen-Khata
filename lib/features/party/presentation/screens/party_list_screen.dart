@@ -20,6 +20,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../domain/entities/party_entity.dart';
 import '../providers/party_list_provider.dart';
+import '../providers/party_action_provider.dart';
 import '../widgets/party_card.dart';
 import '../widgets/party_summary_header.dart';
 import '../widgets/add_party_bottom_sheet.dart';
@@ -185,6 +186,34 @@ class _PartyListScreenState extends ConsumerState<PartyListScreen> {
                           onTap: () => context.push(
                             '/home/party/${party.id}',
                           ),
+                          onEdit: () {
+                            showAddPartySheet(context, partyToEdit: party);
+                          },
+                          onDelete: () async {
+                            final confirm = await showDialog<bool>(
+                              context: context,
+                              builder: (ctx) => AlertDialog(
+                                title: const Text('Delete Party'),
+                                content: const Text('Are you sure you want to delete this party?'),
+                                actions: [
+                                  TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+                                  TextButton(
+                                    onPressed: () => Navigator.pop(ctx, true),
+                                    style: TextButton.styleFrom(foregroundColor: AppColors.expense),
+                                    child: const Text('Delete'),
+                                  ),
+                                ],
+                              ),
+                            );
+                            if (confirm == true) {
+                              final fail = await ref.read(partyActionProvider.notifier).softDeleteParty(party.id);
+                              if (fail != null && context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(fail.message), backgroundColor: AppColors.expense));
+                              } else if (context.mounted) {
+                                ref.read(partyListProvider.notifier).refresh();
+                              }
+                            }
+                          },
                         )
                             .animate()
                             .fadeIn(

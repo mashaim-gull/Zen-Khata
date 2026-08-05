@@ -25,5 +25,21 @@ abstract class PartyRepository {
     String? imagePath,
     required DateTime entryDate,
   });
+  Future<Failure?> updateParty({
+    required String id,
+    required String name,
+    required String type,
+    String? phone,
+  });
+  Future<Failure?> softDeleteParty(String id);
+  Future<Failure?> updateTransaction({
+    required String id,
+    required String type,
+    required double amount,
+    String? description,
+    String? imagePath,
+    required DateTime entryDate,
+  });
+  Future<Failure?> softDeleteTransaction(String id);
   Future<String?> uploadReceipt({required String uid, required List<int> bytes, required String fileName});
 }

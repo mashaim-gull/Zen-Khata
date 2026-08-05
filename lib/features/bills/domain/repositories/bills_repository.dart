@@ -9,4 +9,6 @@ abstract class BillsRepository {
   Future<List<BillItemEntity>> getBillItems(String billId);
   Future<Failure?> createBill(BillEntity bill, List<BillItemEntity> items);
   Future<Failure?> updateBillPaymentStatus(String billId, String status, double amountPaid);
+  Future<Failure?> updateBill(BillEntity bill, List<BillItemEntity> items);
+  Future<Failure?> softDeleteBill(String id);
 }

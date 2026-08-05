@@ -47,6 +47,42 @@ class CashBookRepositoryImpl implements CashBookRepository {
   }
 
   @override
+  Future<Failure?> updateCashEntry({
+    required String id,
+    required String type,
+    required double amount,
+    required String category,
+    String? description,
+    String? imagePath,
+    required DateTime entryDate,
+  }) async {
+    try {
+      await _dataSource.updateCashEntry(
+        id: id,
+        type: type,
+        amount: amount,
+        category: category,
+        description: description,
+        imagePath: imagePath,
+        entryDate: entryDate,
+      );
+      return null;
+    } on ServerException catch (e) {
+      return DatabaseFailure(message: e.message);
+    }
+  }
+
+  @override
+  Future<Failure?> softDeleteCashEntry(String id) async {
+    try {
+      await _dataSource.softDeleteCashEntry(id);
+      return null;
+    } on ServerException catch (e) {
+      return DatabaseFailure(message: e.message);
+    }
+  }
+
+  @override
   Future<String?> uploadReceipt({
     required String uid,
     required List<int> bytes,

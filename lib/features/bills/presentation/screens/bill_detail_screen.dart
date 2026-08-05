@@ -9,6 +9,7 @@ import 'package:intl/intl.dart';
 import '../../../party/presentation/providers/party_list_provider.dart';
 import '../providers/bills_list_provider.dart';
 import '../providers/bills_action_provider.dart';
+import 'add_bill_screen.dart';
 import '../../../../core/theme/app_colors.dart';
 
 class BillDetailScreen extends ConsumerWidget {
@@ -115,6 +116,71 @@ class BillDetailScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Bill Details'),
+        actions: [
+          if (billAsync.valueOrNull != null)
+            PopupMenuButton<String>(
+              onSelected: (val) async {
+                final bill = billAsync.valueOrNull!;
+                if (val == 'edit') {
+                  final items = itemsAsync.valueOrNull;
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => AddBillScreen(
+                        billToEdit: bill,
+                        billItemsToEdit: items,
+                      ),
+                    ),
+                  );
+                } else if (val == 'delete') {
+                  final confirm = await showDialog<bool>(
+                    context: context,
+                    builder: (ctx) => AlertDialog(
+                      title: const Text('Delete Bill'),
+                      content: const Text('Are you sure you want to delete this bill?'),
+                      actions: [
+                        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+                        TextButton(
+                          onPressed: () => Navigator.pop(ctx, true),
+                          style: TextButton.styleFrom(foregroundColor: AppColors.expense),
+                          child: const Text('Delete'),
+                        ),
+                      ],
+                    ),
+                  );
+                  if (confirm == true) {
+                    final fail = await ref.read(billsActionProvider.notifier).softDeleteBill(bill.id);
+                    if (fail != null && context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(fail.message), backgroundColor: AppColors.expense));
+                    } else if (context.mounted) {
+                      Navigator.pop(context);
+                    }
+                  }
+                }
+              },
+              itemBuilder: (context) => const [
+                PopupMenuItem(
+                  value: 'edit',
+                  child: Row(
+                    children: [
+                      Icon(Icons.edit_rounded, size: 20),
+                      SizedBox(width: 8),
+                      Text('Edit Bill'),
+                    ],
+                  ),
+                ),
+                PopupMenuItem(
+                  value: 'delete',
+                  child: Row(
+                    children: [
+                      Icon(Icons.delete_rounded, size: 20, color: AppColors.expense),
+                      SizedBox(width: 8),
+                      Text('Delete Bill', style: TextStyle(color: AppColors.expense)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+        ],
       ),
       body: billAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),

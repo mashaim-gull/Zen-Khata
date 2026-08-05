@@ -99,4 +99,49 @@ class ExpenseAction extends _$ExpenseAction {
     state = const AsyncData(null);
     return null;
   }
+
+  Future<Failure?> updateExpense({
+    required ExpenseEntity existingExpense,
+    required String categoryId,
+    required double amount,
+    String? description,
+    required DateTime expenseDate,
+  }) async {
+    state = const AsyncLoading();
+
+    final updatedExpense = existingExpense.copyWith(
+      categoryId: categoryId,
+      amount: amount,
+      description: description,
+      expenseDate: expenseDate,
+    );
+
+    final repo = ref.read(expenseRepositoryProvider);
+    final failure = await repo.updateExpense(updatedExpense);
+
+    if (failure != null) {
+      state = AsyncError(failure.message, StackTrace.current);
+      return failure;
+    }
+
+    ref.read(expensesListProvider.notifier).refresh();
+    state = const AsyncData(null);
+    return null;
+  }
+
+  Future<Failure?> softDeleteExpense(String expenseId) async {
+    state = const AsyncLoading();
+
+    final repo = ref.read(expenseRepositoryProvider);
+    final failure = await repo.softDeleteExpense(expenseId);
+
+    if (failure != null) {
+      state = AsyncError(failure.message, StackTrace.current);
+      return failure;
+    }
+
+    ref.read(expensesListProvider.notifier).refresh();
+    state = const AsyncData(null);
+    return null;
+  }
 }

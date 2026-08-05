@@ -129,4 +129,101 @@ class StockBookRemoteDataSource {
       throw ServerException(message: e.toString());
     }
   }
+
+  Future<void> updateStockItem({
+    required String id,
+    required String name,
+    required String unit,
+    required double lowStockThreshold,
+    double? costPrice,
+    double? sellingPrice,
+  }) async {
+    try {
+      await _client.from('stock_items').update({
+        'name': name,
+        'unit': unit,
+        'low_stock_threshold': lowStockThreshold,
+        'cost_price': costPrice,
+        'selling_price': sellingPrice,
+      }).eq('id', id);
+    } on PostgrestException catch (e) {
+      throw ServerException(message: e.message);
+    } catch (e) {
+      throw ServerException(message: e.toString());
+    }
+  }
+
+  Future<void> softDeleteStockItem(String id) async {
+    try {
+      await _client.from('stock_items').update({'is_archived': true}).eq('id', id);
+    } on PostgrestException catch (e) {
+      throw ServerException(message: e.message);
+    } catch (e) {
+      throw ServerException(message: e.toString());
+    }
+  }
+
+  Future<void> updateStockMovement({
+    required String id,
+    required String type,
+    required double quantity,
+    String? description,
+    required DateTime entryDate,
+  }) async {
+    try {
+      // 1. Fetch old movement to adjust stock
+      final oldRes = await _client.from('stock_movements').select().eq('id', id).single();
+      final oldQuantity = (oldRes['quantity'] as num).toDouble();
+      final oldType = oldRes['type'] as String;
+      final itemId = oldRes['item_id'] as String;
+
+      // 2. Revert old stock
+      final itemRes = await _client.from('stock_items').select('current_stock').eq('id', itemId).single();
+      double currentStock = (itemRes['current_stock'] as num).toDouble();
+      currentStock = oldType == 'in' ? currentStock - oldQuantity : currentStock + oldQuantity;
+
+      // 3. Apply new stock
+      currentStock = type == 'in' ? currentStock + quantity : currentStock - quantity;
+
+      // 4. Update the item stock
+      await _client.from('stock_items').update({'current_stock': currentStock}).eq('id', itemId);
+
+      // 5. Update movement
+      await _client.from('stock_movements').update({
+        'type': type,
+        'quantity': quantity,
+        'description': description,
+        'entry_date': entryDate.toIso8601String().split('T').first,
+      }).eq('id', id);
+    } on PostgrestException catch (e) {
+      throw ServerException(message: e.message);
+    } catch (e) {
+      throw ServerException(message: e.toString());
+    }
+  }
+
+  Future<void> softDeleteStockMovement(String id) async {
+    try {
+      // 1. Fetch old movement to adjust stock
+      final oldRes = await _client.from('stock_movements').select().eq('id', id).single();
+      final oldQuantity = (oldRes['quantity'] as num).toDouble();
+      final oldType = oldRes['type'] as String;
+      final itemId = oldRes['item_id'] as String;
+
+      // 2. Revert old stock
+      final itemRes = await _client.from('stock_items').select('current_stock').eq('id', itemId).single();
+      double currentStock = (itemRes['current_stock'] as num).toDouble();
+      currentStock = oldType == 'in' ? currentStock - oldQuantity : currentStock + oldQuantity;
+
+      // 3. Update the item stock
+      await _client.from('stock_items').update({'current_stock': currentStock}).eq('id', itemId);
+
+      // 4. Soft delete movement
+      await _client.from('stock_movements').update({'is_deleted': true}).eq('id', id);
+    } on PostgrestException catch (e) {
+      throw ServerException(message: e.message);
+    } catch (e) {
+      throw ServerException(message: e.toString());
+    }
+  }
 }

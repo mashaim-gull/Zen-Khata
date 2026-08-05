@@ -84,4 +84,34 @@ class ExpenseRepositoryImpl implements ExpenseRepository {
       return DatabaseFailure(message: e.message);
     }
   }
+
+  @override
+  Future<Failure?> updateExpense(ExpenseEntity expense) async {
+    try {
+      final model = ExpenseModel(
+        id: expense.id,
+        businessId: expense.businessId,
+        categoryId: expense.categoryId,
+        amount: expense.amount,
+        description: expense.description,
+        createdAt: expense.createdAt,
+        isDeleted: expense.isDeleted,
+        expenseDate: expense.expenseDate,
+      );
+      await _dataSource.updateExpense(model);
+      return null;
+    } on ServerException catch (e) {
+      return DatabaseFailure(message: e.message);
+    }
+  }
+
+  @override
+  Future<Failure?> softDeleteExpense(String id) async {
+    try {
+      await _dataSource.softDeleteExpense(id);
+      return null;
+    } on ServerException catch (e) {
+      return DatabaseFailure(message: e.message);
+    }
+  }
 }

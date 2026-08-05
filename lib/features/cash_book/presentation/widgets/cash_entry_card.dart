@@ -8,9 +8,11 @@ import '../../domain/entities/cash_entry_entity.dart';
 import '../../../../core/theme/app_colors.dart';
 
 class CashEntryCard extends StatelessWidget {
-  const CashEntryCard({super.key, required this.entry});
+  const CashEntryCard({super.key, required this.entry, this.onEdit, this.onDelete});
 
   final CashEntryEntity entry;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -119,6 +121,39 @@ class CashEntryCard extends StatelessWidget {
             ],
           ),
         ),
+        trailing: (onEdit != null || onDelete != null)
+            ? PopupMenuButton<String>(
+                icon: const Icon(Icons.more_vert_rounded, size: 20),
+                onSelected: (val) {
+                  if (val == 'edit') onEdit?.call();
+                  if (val == 'delete') onDelete?.call();
+                },
+                itemBuilder: (context) => [
+                  if (onEdit != null)
+                    const PopupMenuItem(
+                      value: 'edit',
+                      child: Row(
+                        children: [
+                          Icon(Icons.edit_rounded, size: 18),
+                          SizedBox(width: 8),
+                          Text('Edit'),
+                        ],
+                      ),
+                    ),
+                  if (onDelete != null)
+                    const PopupMenuItem(
+                      value: 'delete',
+                      child: Row(
+                        children: [
+                          Icon(Icons.delete_rounded, size: 18, color: AppColors.expense),
+                          SizedBox(width: 8),
+                          Text('Delete', style: TextStyle(color: AppColors.expense)),
+                        ],
+                      ),
+                    ),
+                ],
+              )
+            : null,
       ),
     );
   }

@@ -16,7 +16,9 @@ abstract class StockBookRepository {
     double? costPrice,
     double? sellingPrice,
   });
+
   Future<List<StockMovementEntity>> getItemMovements(String itemId);
+
   Future<Failure?> addStockMovement({
     required String businessId,
     required String itemId,
@@ -25,4 +27,24 @@ abstract class StockBookRepository {
     String? description,
     required DateTime entryDate,
   });
+  Future<Failure?> updateStockItem({
+    required String id,
+    required String name,
+    required String unit,
+    required double lowStockThreshold,
+    double? costPrice,
+    double? sellingPrice,
+  });
+
+  Future<Failure?> softDeleteStockItem(String id);
+
+  Future<Failure?> updateStockMovement({
+    required String id,
+    required String type,
+    required double quantity,
+    String? description,
+    required DateTime entryDate,
+  });
+
+  Future<Failure?> softDeleteStockMovement(String id);
 }

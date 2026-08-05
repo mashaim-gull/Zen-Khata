@@ -12,5 +12,7 @@ abstract class ExpenseRepository {
   });
   Future<List<ExpenseEntity>> getExpenses(String businessId);
   Future<Failure?> createExpense(ExpenseEntity expense);
+  Future<Failure?> updateExpense(ExpenseEntity expense);
+  Future<Failure?> softDeleteExpense(String id);
   Future<Failure?> deleteExpenseCategory(String categoryId);
 }

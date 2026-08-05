@@ -142,9 +142,9 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen>
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.errorContainer.withOpacity(0.4),
+                    color: theme.colorScheme.errorContainer.withValues(alpha: 0.4),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: theme.colorScheme.error.withOpacity(0.2)),
+                    border: Border.all(color: theme.colorScheme.error.withValues(alpha: 0.2)),
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -250,7 +250,7 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen>
                       Icon(
                         Icons.account_balance_outlined,
                         size: 72,
-                        color: theme.colorScheme.onSurfaceVariant.withOpacity(0.4),
+                        color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
                       ),
                       const SizedBox(height: 16),
                       Text(
@@ -320,7 +320,7 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen>
                                     Text(
                                       bank.branch,
                                       style: theme.textTheme.bodySmall?.copyWith(
-                                        color: cardFg.withOpacity(0.8),
+                                        color: cardFg.withValues(alpha: 0.8),
                                       ),
                                     ),
                                   ],
@@ -374,7 +374,7 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen>
                                       fontSize: 10,
                                       letterSpacing: 1.2,
                                       fontWeight: FontWeight.bold,
-                                      color: cardFg.withOpacity(0.6),
+                                      color: cardFg.withValues(alpha: 0.6),
                                     ),
                                   ),
                                   const SizedBox(height: 4),
@@ -390,7 +390,7 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen>
                               Icon(
                                 Icons.credit_card_rounded,
                                 size: 40,
-                                color: cardFg.withOpacity(0.15),
+                                color: cardFg.withValues(alpha: 0.15),
                               ),
                             ],
                           ),

@@ -9,22 +9,25 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 
+import '../../domain/entities/cash_entry_entity.dart';
 import '../providers/cash_book_action_provider.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/error/failures.dart';
 
-Future<void> showAddCashEntrySheet(BuildContext context, {required String initialType}) {
+Future<void> showAddCashEntrySheet(BuildContext context, {required String initialType, CashEntryEntity? entryToEdit}) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (_) => _AddCashEntrySheet(initialType: initialType),
+    builder: (_) => _AddCashEntrySheet(initialType: initialType, entryToEdit: entryToEdit),
   );
 }
 
 class _AddCashEntrySheet extends ConsumerStatefulWidget {
-  const _AddCashEntrySheet({required this.initialType});
+  const _AddCashEntrySheet({required this.initialType, this.entryToEdit});
 
   final String initialType; // 'income' | 'expense'
+  final CashEntryEntity? entryToEdit;
 
   @override
   ConsumerState<_AddCashEntrySheet> createState() => _AddCashEntrySheetState();
@@ -47,9 +50,19 @@ class _AddCashEntrySheetState extends ConsumerState<_AddCashEntrySheet> {
   @override
   void initState() {
     super.initState();
-    _type = widget.initialType;
-    _entryDate = DateTime.now();
-    _category = _type == 'income' ? _incomeCategories.first : _expenseCategories.first;
+    if (widget.entryToEdit != null) {
+      final e = widget.entryToEdit!;
+      _type = e.type;
+      _entryDate = e.entryDate;
+      _category = e.category;
+      _amountCtrl.text = e.amount.toStringAsFixed(2);
+      if (e.description != null) _descCtrl.text = e.description!;
+      // Note: Editing images currently not fully supported in this simple UI without re-uploading
+    } else {
+      _type = widget.initialType;
+      _entryDate = DateTime.now();
+      _category = _type == 'income' ? _incomeCategories.first : _expenseCategories.first;
+    }
   }
 
   @override
@@ -97,15 +110,29 @@ class _AddCashEntrySheetState extends ConsumerState<_AddCashEntrySheet> {
       fileName = 'receipt_cash_${DateTime.now().millisecondsSinceEpoch}.jpg';
     }
 
-    final failure = await ref.read(cashBookActionProvider.notifier).addCashEntry(
-          type: _type,
-          amount: amount,
-          category: _category!,
-          description: _descCtrl.text.trim().isEmpty ? null : _descCtrl.text.trim(),
-          imageBytes: imageBytes,
-          fileName: fileName,
-          entryDate: _entryDate,
-        );
+    Failure? failure;
+    if (widget.entryToEdit != null) {
+      failure = await ref.read(cashBookActionProvider.notifier).updateCashEntry(
+            id: widget.entryToEdit!.id,
+            type: _type,
+            amount: amount,
+            category: _category!,
+            description: _descCtrl.text.trim().isEmpty ? null : _descCtrl.text.trim(),
+            imageBytes: imageBytes,
+            fileName: fileName,
+            entryDate: _entryDate,
+          );
+    } else {
+      failure = await ref.read(cashBookActionProvider.notifier).addCashEntry(
+            type: _type,
+            amount: amount,
+            category: _category!,
+            description: _descCtrl.text.trim().isEmpty ? null : _descCtrl.text.trim(),
+            imageBytes: imageBytes,
+            fileName: fileName,
+            entryDate: _entryDate,
+          );
+    }
 
     if (!mounted) return;
     setState(() => _isSubmitting = false);

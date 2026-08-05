@@ -6,12 +6,24 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/error/failures.dart';
+
 import '../../../party/presentation/providers/party_list_provider.dart';
 import '../providers/bills_action_provider.dart';
 import '../../../../core/theme/app_colors.dart';
 
+import '../../domain/entities/bill_entity.dart';
+import '../../domain/entities/bill_item_entity.dart';
+
 class AddBillScreen extends ConsumerStatefulWidget {
-  const AddBillScreen({super.key});
+  const AddBillScreen({
+    super.key,
+    this.billToEdit,
+    this.billItemsToEdit,
+  });
+
+  final BillEntity? billToEdit;
+  final List<BillItemEntity>? billItemsToEdit;
 
   @override
   ConsumerState<AddBillScreen> createState() => _AddBillScreenState();
@@ -31,8 +43,30 @@ class _AddBillScreenState extends ConsumerState<AddBillScreen> {
   @override
   void initState() {
     super.initState();
-    _dueDate = DateTime.now().add(const Duration(days: 15)); // default 15 days credit
-    _addItemRow(); // Start with one empty item row
+    if (widget.billToEdit != null) {
+      final bill = widget.billToEdit!;
+      _selectedPartyId = bill.partyId;
+      _billNumCtrl.text = bill.billNumber;
+      _notesCtrl.text = bill.notes ?? '';
+      _amountPaidCtrl.text = bill.amountPaid.toString();
+      _dueDate = bill.dueDate;
+
+      if (widget.billItemsToEdit != null && widget.billItemsToEdit!.isNotEmpty) {
+        for (final item in widget.billItemsToEdit!) {
+          _items.add({
+            'id': item.id,
+            'descCtrl': TextEditingController(text: item.description),
+            'qtyCtrl': TextEditingController(text: item.quantity.toString()),
+            'priceCtrl': TextEditingController(text: item.unitPrice.toString()),
+          });
+        }
+      } else {
+        _addItemRow();
+      }
+    } else {
+      _dueDate = DateTime.now().add(const Duration(days: 15)); // default 15 days credit
+      _addItemRow(); // Start with one empty item row
+    }
   }
 
   @override
@@ -106,6 +140,7 @@ class _AddBillScreenState extends ConsumerState<AddBillScreen> {
       final price = double.tryParse((item['priceCtrl'] as TextEditingController).text.trim()) ?? 0;
       
       itemsPayload.add({
+        'id': item['id'], // may be null if it's a newly added row
         'description': desc,
         'quantity': qty,
         'unitPrice': price,
@@ -115,15 +150,29 @@ class _AddBillScreenState extends ConsumerState<AddBillScreen> {
     final total = _totalAmount;
     final paid = double.tryParse(_amountPaidCtrl.text.trim()) ?? 0;
 
-    final failure = await ref.read(billsActionProvider.notifier).createBill(
-          billNumber: _billNumCtrl.text.trim(),
-          partyId: _selectedPartyId!,
-          dueDate: _dueDate,
-          notes: _notesCtrl.text.trim().isEmpty ? null : _notesCtrl.text.trim(),
-          amount: total,
-          amountPaid: paid,
-          itemsList: itemsPayload,
-        );
+    Failure? failure;
+    if (widget.billToEdit != null) {
+      failure = await ref.read(billsActionProvider.notifier).updateBill(
+            existingBill: widget.billToEdit!,
+            billNumber: _billNumCtrl.text.trim(),
+            partyId: _selectedPartyId!,
+            dueDate: _dueDate,
+            notes: _notesCtrl.text.trim().isEmpty ? null : _notesCtrl.text.trim(),
+            amount: total,
+            amountPaid: paid,
+            itemsList: itemsPayload,
+          );
+    } else {
+      failure = await ref.read(billsActionProvider.notifier).createBill(
+            billNumber: _billNumCtrl.text.trim(),
+            partyId: _selectedPartyId!,
+            dueDate: _dueDate,
+            notes: _notesCtrl.text.trim().isEmpty ? null : _notesCtrl.text.trim(),
+            amount: total,
+            amountPaid: paid,
+            itemsList: itemsPayload,
+          );
+    }
 
     if (!mounted) return;
     setState(() => _isSubmitting = false);
@@ -146,7 +195,7 @@ class _AddBillScreenState extends ConsumerState<AddBillScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('New Invoice / Bill'),
+        title: Text(widget.billToEdit != null ? 'Edit Bill' : 'New Invoice / Bill'),
       ),
       body: partiesAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -449,7 +498,7 @@ class _AddBillScreenState extends ConsumerState<AddBillScreen> {
                                     color: Colors.white,
                                   ),
                                 )
-                              : const Text('Create Bill'),
+                              : Text(widget.billToEdit != null ? 'Update Bill' : 'Create Bill'),
                         ),
                       ),
                     ],

@@ -240,6 +240,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 icon: Icons.fingerprint_rounded,
                 label: 'Biometric Unlock',
                 subtitle: 'Use fingerprint or face to unlock',
+                onTap: null,
                 trailing: Switch.adaptive(
                   value: biometricEnabled,
                   onChanged: (v) async {

@@ -6,13 +6,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
+import '../../domain/entities/stock_movement_entity.dart';
 import '../providers/stock_book_action_provider.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/error/failures.dart';
 
 Future<void> showAddStockMovementSheet(
   BuildContext context, {
   required String itemId,
   required String initialType, // 'in' | 'out'
+  StockMovementEntity? movementToEdit,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -21,6 +24,7 @@ Future<void> showAddStockMovementSheet(
     builder: (_) => _AddStockMovementSheet(
       itemId: itemId,
       initialType: initialType,
+      movementToEdit: movementToEdit,
     ),
   );
 }
@@ -29,10 +33,12 @@ class _AddStockMovementSheet extends ConsumerStatefulWidget {
   const _AddStockMovementSheet({
     required this.itemId,
     required this.initialType,
+    this.movementToEdit,
   });
 
   final String itemId;
   final String initialType;
+  final StockMovementEntity? movementToEdit;
 
   @override
   ConsumerState<_AddStockMovementSheet> createState() => _AddStockMovementSheetState();
@@ -50,8 +56,16 @@ class _AddStockMovementSheetState extends ConsumerState<_AddStockMovementSheet> 
   @override
   void initState() {
     super.initState();
-    _type = widget.initialType;
-    _entryDate = DateTime.now();
+    if (widget.movementToEdit != null) {
+      final m = widget.movementToEdit!;
+      _type = m.type;
+      _qtyCtrl.text = m.quantity.toString();
+      _descCtrl.text = m.description ?? '';
+      _entryDate = m.entryDate;
+    } else {
+      _type = widget.initialType;
+      _entryDate = DateTime.now();
+    }
   }
 
   @override
@@ -81,13 +95,25 @@ class _AddStockMovementSheetState extends ConsumerState<_AddStockMovementSheet> 
 
     final quantity = double.tryParse(_qtyCtrl.text.trim()) ?? 0.0;
 
-    final failure = await ref.read(stockBookActionProvider.notifier).addStockMovement(
-          itemId: widget.itemId,
-          type: _type,
-          quantity: quantity,
-          description: _descCtrl.text.trim().isEmpty ? null : _descCtrl.text.trim(),
-          entryDate: _entryDate,
-        );
+    Failure? failure;
+    if (widget.movementToEdit != null) {
+      failure = await ref.read(stockBookActionProvider.notifier).updateStockMovement(
+            itemId: widget.itemId,
+            movementId: widget.movementToEdit!.id,
+            type: _type,
+            quantity: quantity,
+            description: _descCtrl.text.trim().isEmpty ? null : _descCtrl.text.trim(),
+            entryDate: _entryDate,
+          );
+    } else {
+      failure = await ref.read(stockBookActionProvider.notifier).addStockMovement(
+            itemId: widget.itemId,
+            type: _type,
+            quantity: quantity,
+            description: _descCtrl.text.trim().isEmpty ? null : _descCtrl.text.trim(),
+            entryDate: _entryDate,
+          );
+    }
 
     if (!mounted) return;
     setState(() => _isSubmitting = false);
@@ -239,7 +265,7 @@ class _AddStockMovementSheetState extends ConsumerState<_AddStockMovementSheet> 
                           ),
                         )
                       : Icon(_isIn ? Icons.add_rounded : Icons.remove_rounded),
-                  label: Text(_isSubmitting ? 'Saving…' : 'Save Movement'),
+                  label: Text(_isSubmitting ? 'Saving…' : (widget.movementToEdit != null ? 'Update Movement' : 'Save Movement')),
                 ),
               ],
             ),

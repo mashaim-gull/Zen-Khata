@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../providers/stock_item_list_provider.dart';
+import '../providers/stock_book_action_provider.dart';
 import '../widgets/stock_item_card.dart';
 import '../widgets/stock_summary_header.dart';
 import '../widgets/add_stock_item_bottom_sheet.dart';
@@ -193,6 +194,32 @@ class _StockBookScreenState extends ConsumerState<StockBookScreen> {
                         return StockItemCard(
                           item: item,
                           onTap: () => context.push('/home/stock-book/${item.id}'),
+                          onEdit: () {
+                            showAddStockItemSheet(context, itemToEdit: item);
+                          },
+                          onDelete: () async {
+                            final confirm = await showDialog<bool>(
+                              context: context,
+                              builder: (ctx) => AlertDialog(
+                                title: const Text('Delete Item'),
+                                content: const Text('Are you sure you want to delete this item?'),
+                                actions: [
+                                  TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+                                  TextButton(
+                                    onPressed: () => Navigator.pop(ctx, true),
+                                    style: TextButton.styleFrom(foregroundColor: AppColors.expense),
+                                    child: const Text('Delete'),
+                                  ),
+                                ],
+                              ),
+                            );
+                            if (confirm == true) {
+                              final fail = await ref.read(stockBookActionProvider.notifier).softDeleteStockItem(item.id);
+                              if (fail != null && context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(fail.message), backgroundColor: AppColors.expense));
+                              }
+                            }
+                          },
                         )
                             .animate()
                             .fadeIn(delay: (i * 30).ms, duration: 250.ms)

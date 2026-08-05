@@ -54,6 +54,43 @@ class CashBookRemoteDataSource {
     }
   }
 
+  Future<void> updateCashEntry({
+    required String id,
+    required String type,
+    required double amount,
+    required String category,
+    String? description,
+    String? imagePath,
+    required DateTime entryDate,
+  }) async {
+    try {
+      await _client.from('cash_book_entries').update({
+        'type': type,
+        'amount': amount,
+        'category': category,
+        'description': description,
+        'image_path': imagePath,
+        'entry_date': entryDate.toIso8601String().split('T').first,
+      }).eq('id', id);
+    } on PostgrestException catch (e) {
+      throw ServerException(message: e.message);
+    } catch (e) {
+      throw ServerException(message: e.toString());
+    }
+  }
+
+  Future<void> softDeleteCashEntry(String id) async {
+    try {
+      await _client.from('cash_book_entries').update({
+        'is_deleted': true,
+      }).eq('id', id);
+    } on PostgrestException catch (e) {
+      throw ServerException(message: e.message);
+    } catch (e) {
+      throw ServerException(message: e.toString());
+    }
+  }
+
   Future<String> uploadReceipt({
     required String uid,
     required List<int> imageBytes,

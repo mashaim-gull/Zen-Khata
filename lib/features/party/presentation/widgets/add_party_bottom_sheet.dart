@@ -16,21 +16,24 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../domain/entities/party_entity.dart';
 import '../providers/party_action_provider.dart';
 import '../providers/party_list_provider.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/error/failures.dart';
 
-Future<void> showAddPartySheet(BuildContext context) {
+Future<void> showAddPartySheet(BuildContext context, {PartyEntity? partyToEdit}) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (_) => const _AddPartySheet(),
+    builder: (_) => _AddPartySheet(partyToEdit: partyToEdit),
   );
 }
 
 class _AddPartySheet extends ConsumerStatefulWidget {
-  const _AddPartySheet();
+  const _AddPartySheet({this.partyToEdit});
+  final PartyEntity? partyToEdit;
 
   @override
   ConsumerState<_AddPartySheet> createState() => _AddPartySheetState();
@@ -45,6 +48,19 @@ class _AddPartySheetState extends ConsumerState<_AddPartySheet> {
   String _type = 'customer'; // 'customer' | 'supplier'
   bool _theyOweMe = true; // true = positive opening balance, false = negative
   bool _isSubmitting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.partyToEdit != null) {
+      final p = widget.partyToEdit!;
+      _nameCtrl.text = p.name;
+      _phoneCtrl.text = p.phone ?? '';
+      _type = p.type;
+      _balanceCtrl.text = p.openingBalance.abs().toStringAsFixed(2);
+      _theyOweMe = p.openingBalance >= 0;
+    }
+  }
 
   @override
   void dispose() {
@@ -65,14 +81,22 @@ class _AddPartySheetState extends ConsumerState<_AddPartySheet> {
         0.0;
     final openingBalance = _theyOweMe ? rawBalance : -rawBalance;
 
-    final failure = await ref.read(partyActionProvider.notifier).addParty(
-          name: _nameCtrl.text.trim(),
-          type: _type,
-          phone: _phoneCtrl.text.trim().isEmpty
-              ? null
-              : _phoneCtrl.text.trim(),
-          openingBalance: openingBalance,
-        );
+    Failure? failure;
+    if (widget.partyToEdit != null) {
+      failure = await ref.read(partyActionProvider.notifier).updateParty(
+            id: widget.partyToEdit!.id,
+            name: _nameCtrl.text.trim(),
+            type: _type,
+            phone: _phoneCtrl.text.trim().isEmpty ? null : _phoneCtrl.text.trim(),
+          );
+    } else {
+      failure = await ref.read(partyActionProvider.notifier).addParty(
+            name: _nameCtrl.text.trim(),
+            type: _type,
+            phone: _phoneCtrl.text.trim().isEmpty ? null : _phoneCtrl.text.trim(),
+            openingBalance: openingBalance,
+          );
+    }
 
     if (!mounted) return;
     setState(() => _isSubmitting = false);
@@ -123,7 +147,7 @@ class _AddPartySheetState extends ConsumerState<_AddPartySheet> {
 
                 // ── Title ─────────────────────────────────────────────────
                 Text(
-                  'Add Party',
+                  widget.partyToEdit != null ? 'Edit Party' : 'Add Party',
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
                 const SizedBox(height: 4),
@@ -250,7 +274,7 @@ class _AddPartySheetState extends ConsumerState<_AddPartySheet> {
                         )
                       : const Icon(Icons.check_rounded),
                   label:
-                      Text(_isSubmitting ? 'Saving…' : 'Add Party'),
+                      Text(_isSubmitting ? 'Saving…' : (widget.partyToEdit != null ? 'Update Party' : 'Add Party')),
                   style: FilledButton.styleFrom(
                     minimumSize: const Size.fromHeight(50),
                     shape: RoundedRectangleBorder(

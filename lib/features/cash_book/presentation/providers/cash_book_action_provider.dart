@@ -66,4 +66,70 @@ class CashBookAction extends _$CashBookAction {
     state = const AsyncData(null);
     return null;
   }
+
+  Future<Failure?> updateCashEntry({
+    required String id,
+    required String type,
+    required double amount,
+    required String category,
+    String? description,
+    List<int>? imageBytes,
+    String? fileName,
+    required DateTime entryDate,
+  }) async {
+    state = const AsyncLoading();
+    try {
+      final repo = ref.read(cashBookRepositoryProvider);
+      String? imagePath;
+      if (imageBytes != null && fileName != null) {
+        final uid = ref.read(supabaseClientProvider).auth.currentUser?.id;
+        if (uid != null) {
+          imagePath = await repo.uploadReceipt(
+            uid: uid,
+            bytes: imageBytes,
+            fileName: fileName,
+          );
+        }
+      }
+
+      final failure = await repo.updateCashEntry(
+        id: id,
+        type: type,
+        amount: amount,
+        category: category,
+        description: description,
+        imagePath: imagePath,
+        entryDate: entryDate,
+      );
+
+      if (failure == null) {
+        ref.read(cashBookListProvider.notifier).refresh();
+        state = const AsyncData(null);
+      } else {
+        state = AsyncError(failure.message, StackTrace.current);
+      }
+      return failure;
+    } catch (e) {
+      state = AsyncError(e.toString(), StackTrace.current);
+      return DatabaseFailure(message: e.toString());
+    }
+  }
+
+  Future<Failure?> softDeleteCashEntry(String id) async {
+    state = const AsyncLoading();
+    try {
+      final repo = ref.read(cashBookRepositoryProvider);
+      final failure = await repo.softDeleteCashEntry(id);
+      if (failure == null) {
+        ref.read(cashBookListProvider.notifier).refresh();
+        state = const AsyncData(null);
+      } else {
+        state = AsyncError(failure.message, StackTrace.current);
+      }
+      return failure;
+    } catch (e) {
+      state = AsyncError(e.toString(), StackTrace.current);
+      return DatabaseFailure(message: e.toString());
+    }
+  }
 }

@@ -28,6 +28,7 @@ class PartyRemoteDataSource {
           .from('parties')
           .select()
           .eq('business_id', businessId)
+          .eq('is_deleted', false)
           .order('name', ascending: true);
       return (res as List).map((e) => PartyModel.fromJson(e)).toList();
     } on PostgrestException catch (e) {
@@ -76,6 +77,37 @@ class PartyRemoteDataSource {
     }
   }
 
+  Future<void> updateParty({
+    required String id,
+    required String name,
+    required String type,
+    String? phone,
+  }) async {
+    try {
+      await _client.from('parties').update({
+        'name': name,
+        'type': type,
+        'phone': phone,
+      }).eq('id', id);
+    } on PostgrestException catch (e) {
+      throw ServerException(message: e.message);
+    } catch (e) {
+      throw ServerException(message: e.toString());
+    }
+  }
+
+  Future<void> softDeleteParty(String id) async {
+    try {
+      await _client.from('parties').update({
+        'is_deleted': true,
+      }).eq('id', id);
+    } on PostgrestException catch (e) {
+      throw ServerException(message: e.message);
+    } catch (e) {
+      throw ServerException(message: e.toString());
+    }
+  }
+
   Future<List<TransactionModel>> getPartyLedger(String partyId) async {
     try {
       final res = await _client
@@ -113,6 +145,41 @@ class PartyRemoteDataSource {
         'source': 'manual',
         'entry_date': entryDate.toIso8601String().split('T').first,
       });
+    } on PostgrestException catch (e) {
+      throw ServerException(message: e.message);
+    } catch (e) {
+      throw ServerException(message: e.toString());
+    }
+  }
+
+  Future<void> updateTransaction({
+    required String id,
+    required String type,
+    required double amount,
+    String? description,
+    String? imagePath,
+    required DateTime entryDate,
+  }) async {
+    try {
+      await _client.from('transactions').update({
+        'type': type,
+        'amount': amount,
+        'description': description,
+        'image_path': imagePath,
+        'entry_date': entryDate.toIso8601String().split('T').first,
+      }).eq('id', id);
+    } on PostgrestException catch (e) {
+      throw ServerException(message: e.message);
+    } catch (e) {
+      throw ServerException(message: e.toString());
+    }
+  }
+
+  Future<void> softDeleteTransaction(String id) async {
+    try {
+      await _client.from('transactions').update({
+        'is_deleted': true,
+      }).eq('id', id);
     } on PostgrestException catch (e) {
       throw ServerException(message: e.message);
     } catch (e) {

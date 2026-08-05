@@ -103,4 +103,31 @@ class ExpenseRemoteDataSource {
       throw ServerException(message: e.toString());
     }
   }
+
+  Future<void> updateExpense(ExpenseModel expense) async {
+    try {
+      await _client.from('expenses').update({
+        'category_id': expense.categoryId,
+        'amount': expense.amount,
+        'description': expense.description,
+        'expense_date': expense.expenseDate.toIso8601String().split('T').first,
+      }).eq('id', expense.id);
+    } on PostgrestException catch (e) {
+      throw ServerException(message: e.message);
+    } catch (e) {
+      throw ServerException(message: e.toString());
+    }
+  }
+
+  Future<void> softDeleteExpense(String id) async {
+    try {
+      await _client.from('expenses').update({
+        'is_deleted': true,
+      }).eq('id', id);
+    } on PostgrestException catch (e) {
+      throw ServerException(message: e.message);
+    } catch (e) {
+      throw ServerException(message: e.toString());
+    }
+  }
 }

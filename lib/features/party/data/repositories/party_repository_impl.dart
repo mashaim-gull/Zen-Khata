@@ -63,6 +63,36 @@ class PartyRepositoryImpl implements PartyRepository {
   }
 
   @override
+  Future<Failure?> updateParty({
+    required String id,
+    required String name,
+    required String type,
+    String? phone,
+  }) async {
+    try {
+      await _dataSource.updateParty(
+        id: id,
+        name: name,
+        type: type,
+        phone: phone,
+      );
+      return null;
+    } on ServerException catch (e) {
+      return DatabaseFailure(message: e.message);
+    }
+  }
+
+  @override
+  Future<Failure?> softDeleteParty(String id) async {
+    try {
+      await _dataSource.softDeleteParty(id);
+      return null;
+    } on ServerException catch (e) {
+      return DatabaseFailure(message: e.message);
+    }
+  }
+
+  @override
   Future<List<TransactionEntity>> getPartyLedger(String partyId) async {
     try {
       final models = await _dataSource.getPartyLedger(partyId);
@@ -92,6 +122,40 @@ class PartyRepositoryImpl implements PartyRepository {
         imagePath: imagePath,
         entryDate: entryDate,
       );
+      return null;
+    } on ServerException catch (e) {
+      return DatabaseFailure(message: e.message);
+    }
+  }
+
+  @override
+  Future<Failure?> updateTransaction({
+    required String id,
+    required String type,
+    required double amount,
+    String? description,
+    String? imagePath,
+    required DateTime entryDate,
+  }) async {
+    try {
+      await _dataSource.updateTransaction(
+        id: id,
+        type: type,
+        amount: amount,
+        description: description,
+        imagePath: imagePath,
+        entryDate: entryDate,
+      );
+      return null;
+    } on ServerException catch (e) {
+      return DatabaseFailure(message: e.message);
+    }
+  }
+
+  @override
+  Future<Failure?> softDeleteTransaction(String id) async {
+    try {
+      await _dataSource.softDeleteTransaction(id);
       return null;
     } on ServerException catch (e) {
       return DatabaseFailure(message: e.message);

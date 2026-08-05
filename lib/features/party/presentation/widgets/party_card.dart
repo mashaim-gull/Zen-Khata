@@ -17,10 +17,14 @@ class PartyCard extends StatelessWidget {
     super.key,
     required this.party,
     required this.onTap,
+    this.onEdit,
+    this.onDelete,
   });
 
   final PartyEntity party;
   final VoidCallback onTap;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -155,11 +159,44 @@ class PartyCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(width: 4),
-              Icon(
-                Icons.chevron_right_rounded,
-                size: 20,
-                color: AppColors.grey300,
-              ),
+              if (onEdit != null || onDelete != null)
+                PopupMenuButton<String>(
+                  icon: const Icon(Icons.more_vert_rounded, size: 20),
+                  onSelected: (val) {
+                    if (val == 'edit') onEdit?.call();
+                    if (val == 'delete') onDelete?.call();
+                  },
+                  itemBuilder: (context) => [
+                    if (onEdit != null)
+                      const PopupMenuItem(
+                        value: 'edit',
+                        child: Row(
+                          children: [
+                            Icon(Icons.edit_rounded, size: 18),
+                            SizedBox(width: 8),
+                            Text('Edit'),
+                          ],
+                        ),
+                      ),
+                    if (onDelete != null)
+                      const PopupMenuItem(
+                        value: 'delete',
+                        child: Row(
+                          children: [
+                            Icon(Icons.delete_rounded, size: 18, color: AppColors.expense),
+                            SizedBox(width: 8),
+                            Text('Delete', style: TextStyle(color: AppColors.expense)),
+                          ],
+                        ),
+                      ),
+                  ],
+                )
+              else
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 20,
+                  color: AppColors.grey300,
+                ),
             ],
           ),
         ),

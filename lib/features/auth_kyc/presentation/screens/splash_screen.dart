@@ -72,30 +72,12 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      // Logo container — replace with actual SVG/PNG asset
-                      // when Zenvyro branding assets are available.
-                      Container(
-                        width: 100,
-                        height: 100,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(24),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.3),
-                            width: 1.5,
-                          ),
-                        ),
-                        child: const Center(
-                          child: Text(
-                            'ZK',
-                            style: TextStyle(
-                              fontSize: 40,
-                              fontWeight: FontWeight.w800,
-                              color: Colors.white,
-                              letterSpacing: -1,
-                            ),
-                          ),
-                        ),
+                      // Brand logo
+                      Image.asset(
+                        'assets/images/zenvyro_logo.png',
+                        width: 120,
+                        height: 120,
+                        fit: BoxFit.contain,
                       )
                           .animate()
                           .scale(

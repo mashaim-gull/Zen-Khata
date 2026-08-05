@@ -22,6 +22,8 @@ class TransactionListItem extends StatelessWidget {
     required this.transaction,
     required this.runningBalance,
     required this.isFirst,
+    this.onEdit,
+    this.onDelete,
   });
 
   final TransactionEntity transaction;
@@ -31,6 +33,9 @@ class TransactionListItem extends StatelessWidget {
 
   /// Whether this is the first (most-recent) item — adds top divider.
   final bool isFirst;
+
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -179,6 +184,39 @@ class TransactionListItem extends StatelessWidget {
                 ),
               ],
             ),
+            const SizedBox(width: 8),
+            if (onEdit != null || onDelete != null)
+              PopupMenuButton<String>(
+                icon: const Icon(Icons.more_vert_rounded, size: 20),
+                onSelected: (val) {
+                  if (val == 'edit') onEdit?.call();
+                  if (val == 'delete') onDelete?.call();
+                },
+                itemBuilder: (context) => [
+                  if (onEdit != null)
+                    const PopupMenuItem(
+                      value: 'edit',
+                      child: Row(
+                        children: [
+                          Icon(Icons.edit_rounded, size: 18),
+                          SizedBox(width: 8),
+                          Text('Edit'),
+                        ],
+                      ),
+                    ),
+                  if (onDelete != null)
+                    const PopupMenuItem(
+                      value: 'delete',
+                      child: Row(
+                        children: [
+                          Icon(Icons.delete_rounded, size: 18, color: AppColors.expense),
+                          SizedBox(width: 8),
+                          Text('Delete', style: TextStyle(color: AppColors.expense)),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
           ],
         ),
       ),

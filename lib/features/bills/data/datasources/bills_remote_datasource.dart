@@ -89,4 +89,49 @@ class BillsRemoteDataSource {
       throw ServerException(message: e.toString());
     }
   }
+
+  Future<void> updateBill(BillModel bill, List<BillItemModel> items) async {
+    try {
+      await _client.from('bills').update({
+        'bill_number': bill.billNumber,
+        'party_id': bill.partyId,
+        'status': bill.status,
+        'due_date': bill.dueDate.toIso8601String().split('T').first,
+        'notes': bill.notes,
+        'amount': bill.amount,
+        'amount_paid': bill.amountPaid,
+      }).eq('id', bill.id);
+
+      // delete existing items
+      await _client.from('bill_items').delete().eq('bill_id', bill.id);
+
+      if (items.isNotEmpty) {
+        final itemsPayload = items.map((i) => {
+          'id': i.id,
+          'bill_id': i.billId,
+          'quantity': i.quantity,
+          'description': i.description,
+          'unit_price': i.unitPrice,
+        }).toList();
+        
+        await _client.from('bill_items').insert(itemsPayload);
+      }
+    } on PostgrestException catch (e) {
+      throw ServerException(message: e.message);
+    } catch (e) {
+      throw ServerException(message: e.toString());
+    }
+  }
+
+  Future<void> softDeleteBill(String id) async {
+    try {
+      await _client.from('bills').update({
+        'is_deleted': true,
+      }).eq('id', id);
+    } on PostgrestException catch (e) {
+      throw ServerException(message: e.message);
+    } catch (e) {
+      throw ServerException(message: e.toString());
+    }
+  }
 }

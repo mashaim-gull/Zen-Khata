@@ -14,6 +14,16 @@ abstract class CashBookRepository {
     String? imagePath,
     required DateTime entryDate,
   });
+  Future<Failure?> updateCashEntry({
+    required String id,
+    required String type,
+    required double amount,
+    required String category,
+    String? description,
+    String? imagePath,
+    required DateTime entryDate,
+  });
+  Future<Failure?> softDeleteCashEntry(String id);
   Future<String?> uploadReceipt({
     required String uid,
     required List<int> bytes,

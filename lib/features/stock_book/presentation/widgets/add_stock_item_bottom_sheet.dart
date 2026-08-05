@@ -3,20 +3,24 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../domain/entities/stock_item_entity.dart';
 import '../providers/stock_book_action_provider.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/error/failures.dart';
 
-Future<void> showAddStockItemSheet(BuildContext context) {
+Future<void> showAddStockItemSheet(BuildContext context, {StockItemEntity? itemToEdit}) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    builder: (_) => const _AddStockItemSheet(),
+    builder: (_) => _AddStockItemSheet(itemToEdit: itemToEdit),
   );
 }
 
 class _AddStockItemSheet extends ConsumerStatefulWidget {
-  const _AddStockItemSheet();
+  const _AddStockItemSheet({this.itemToEdit});
+
+  final StockItemEntity? itemToEdit;
 
   @override
   ConsumerState<_AddStockItemSheet> createState() => _AddStockItemSheetState();
@@ -34,6 +38,20 @@ class _AddStockItemSheetState extends ConsumerState<_AddStockItemSheet> {
   bool _isSubmitting = false;
 
   final List<String> _units = ['pcs', 'kg', 'g', 'L', 'mL', 'm', 'box', 'dozen'];
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.itemToEdit != null) {
+      final t = widget.itemToEdit!;
+      _nameCtrl.text = t.name;
+      _openingStockCtrl.text = t.openingStock.toString();
+      _minStockCtrl.text = t.lowStockThreshold.toString();
+      _costPriceCtrl.text = t.costPrice?.toString() ?? '';
+      _sellingPriceCtrl.text = t.sellingPrice?.toString() ?? '';
+      _unit = _units.contains(t.unit) ? t.unit : 'pcs';
+    }
+  }
 
   @override
   void dispose() {
@@ -55,14 +73,26 @@ class _AddStockItemSheetState extends ConsumerState<_AddStockItemSheet> {
     final cost = double.tryParse(_costPriceCtrl.text.trim());
     final selling = double.tryParse(_sellingPriceCtrl.text.trim());
 
-    final failure = await ref.read(stockBookActionProvider.notifier).addStockItem(
-          name: _nameCtrl.text.trim(),
-          unit: _unit,
-          openingStock: opening,
-          lowStockThreshold: minStock,
-          costPrice: cost,
-          sellingPrice: selling,
-        );
+    Failure? failure;
+    if (widget.itemToEdit != null) {
+      failure = await ref.read(stockBookActionProvider.notifier).updateStockItem(
+            id: widget.itemToEdit!.id,
+            name: _nameCtrl.text.trim(),
+            unit: _unit,
+            lowStockThreshold: minStock,
+            costPrice: cost,
+            sellingPrice: selling,
+          );
+    } else {
+      failure = await ref.read(stockBookActionProvider.notifier).addStockItem(
+            name: _nameCtrl.text.trim(),
+            unit: _unit,
+            openingStock: opening,
+            lowStockThreshold: minStock,
+            costPrice: cost,
+            sellingPrice: selling,
+          );
+    }
 
     if (!mounted) return;
     setState(() => _isSubmitting = false);
@@ -109,7 +139,7 @@ class _AddStockItemSheetState extends ConsumerState<_AddStockItemSheet> {
                 ),
 
                 Text(
-                  'Add New Item',
+                  widget.itemToEdit != null ? 'Edit Item' : 'Add New Item',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 16),
@@ -151,10 +181,11 @@ class _AddStockItemSheetState extends ConsumerState<_AddStockItemSheet> {
 
                 Row(
                   children: [
-                    // Opening Stock
+                    // Opening Stock (disabled on edit because it breaks balance history logic, better to add adjustment)
                     Expanded(
                       child: TextFormField(
                         controller: _openingStockCtrl,
+                        enabled: widget.itemToEdit == null,
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
                         inputFormatters: [
                           FilteringTextInputFormatter.allow(RegExp(r'[\d.]')),
@@ -243,7 +274,7 @@ class _AddStockItemSheetState extends ConsumerState<_AddStockItemSheet> {
                       borderRadius: BorderRadius.circular(14),
                     ),
                   ),
-                  child: Text(_isSubmitting ? 'Adding…' : 'Add Item'),
+                  child: Text(_isSubmitting ? 'Saving…' : (widget.itemToEdit != null ? 'Update Item' : 'Add Item')),
                 ),
               ],
             ),

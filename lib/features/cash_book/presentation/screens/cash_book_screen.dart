@@ -6,16 +6,31 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../providers/cash_book_list_provider.dart';
+import '../providers/cash_book_action_provider.dart';
 import '../widgets/cash_entry_card.dart';
 import '../widgets/cash_summary_header.dart';
 import '../widgets/add_cash_entry_bottom_sheet.dart';
 import '../../../../core/theme/app_colors.dart';
 
-class CashBookScreen extends ConsumerWidget {
+class CashBookScreen extends ConsumerStatefulWidget {
   const CashBookScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<CashBookScreen> createState() => _CashBookScreenState();
+}
+
+class _CashBookScreenState extends ConsumerState<CashBookScreen> {
+  final _searchCtrl = TextEditingController();
+  String _searchQuery = '';
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final entriesAsync = ref.watch(cashBookListProvider);
     final cs = Theme.of(context).colorScheme;
 
@@ -49,7 +64,16 @@ class CashBookScreen extends ConsumerWidget {
             ],
           ),
         ),
-        data: (entries) {
+        data: (allEntries) {
+          final q = _searchQuery.toLowerCase().trim();
+          final entries = q.isEmpty
+              ? allEntries
+              : allEntries.where((e) {
+                  return e.category.toLowerCase().contains(q) ||
+                      (e.description?.toLowerCase().contains(q) ?? false) ||
+                      e.amount.toString().contains(q);
+                }).toList();
+
           return RefreshIndicator(
             onRefresh: () async => ref.read(cashBookListProvider.notifier).refresh(),
             child: CustomScrollView(
@@ -61,6 +85,30 @@ class CashBookScreen extends ConsumerWidget {
                       .fadeIn(duration: 350.ms)
                       .slideY(begin: -0.1, duration: 350.ms),
                 ),
+
+                if (allEntries.isNotEmpty)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                      child: TextField(
+                        controller: _searchCtrl,
+                        decoration: InputDecoration(
+                          hintText: 'Search cash entries...',
+                          prefixIcon: const Icon(Icons.search_rounded),
+                          suffixIcon: _searchQuery.isNotEmpty
+                              ? IconButton(
+                                  icon: const Icon(Icons.clear_rounded),
+                                  onPressed: () {
+                                    _searchCtrl.clear();
+                                    setState(() => _searchQuery = '');
+                                  },
+                                )
+                              : null,
+                        ),
+                        onChanged: (v) => setState(() => _searchQuery = v),
+                      ),
+                    ),
+                  ),
 
                 // Title
                 if (entries.isNotEmpty)
@@ -129,7 +177,36 @@ class CashBookScreen extends ConsumerWidget {
                     sliver: SliverList.builder(
                       itemCount: entries.length,
                       itemBuilder: (context, i) {
-                        return CashEntryCard(entry: entries[i])
+                        final entry = entries[i];
+                        return CashEntryCard(
+                          entry: entry,
+                          onEdit: () {
+                            showAddCashEntrySheet(context, initialType: entry.type, entryToEdit: entry);
+                          },
+                          onDelete: () async {
+                            final confirm = await showDialog<bool>(
+                              context: context,
+                              builder: (ctx) => AlertDialog(
+                                title: const Text('Delete Entry'),
+                                content: const Text('Are you sure you want to delete this cash entry?'),
+                                actions: [
+                                  TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+                                  TextButton(
+                                    onPressed: () => Navigator.pop(ctx, true),
+                                    style: TextButton.styleFrom(foregroundColor: AppColors.expense),
+                                    child: const Text('Delete'),
+                                  ),
+                                ],
+                              ),
+                            );
+                            if (confirm == true) {
+                              final fail = await ref.read(cashBookActionProvider.notifier).softDeleteCashEntry(entry.id);
+                              if (fail != null && context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(fail.message), backgroundColor: AppColors.expense));
+                              }
+                            }
+                          },
+                        )
                             .animate()
                             .fadeIn(delay: (i * 30).ms, duration: 250.ms)
                             .slideX(begin: 0.04, delay: (i * 30).ms, duration: 250.ms);

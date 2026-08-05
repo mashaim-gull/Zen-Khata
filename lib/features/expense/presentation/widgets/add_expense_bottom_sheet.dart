@@ -5,12 +5,19 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/error/failures.dart';
 import '../providers/expense_list_provider.dart';
 import '../providers/expense_action_provider.dart';
+import '../../domain/entities/expense_entity.dart';
 import '../../../../core/theme/app_colors.dart';
 
 class AddExpenseBottomSheet extends ConsumerStatefulWidget {
-  const AddExpenseBottomSheet({super.key});
+  const AddExpenseBottomSheet({
+    super.key,
+    this.expenseToEdit,
+  });
+
+  final ExpenseEntity? expenseToEdit;
 
   @override
   ConsumerState<AddExpenseBottomSheet> createState() => _AddExpenseBottomSheetState();
@@ -24,6 +31,17 @@ class _AddExpenseBottomSheetState extends ConsumerState<AddExpenseBottomSheet> {
   String? _selectedCategoryId;
   DateTime _expenseDate = DateTime.now();
   bool _isSubmitting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.expenseToEdit != null) {
+      _selectedCategoryId = widget.expenseToEdit!.categoryId;
+      _amountCtrl.text = widget.expenseToEdit!.amount.toString();
+      _descCtrl.text = widget.expenseToEdit!.description ?? '';
+      _expenseDate = widget.expenseToEdit!.expenseDate;
+    }
+  }
 
   @override
   void dispose() {
@@ -56,12 +74,23 @@ class _AddExpenseBottomSheetState extends ConsumerState<AddExpenseBottomSheet> {
     final amount = double.tryParse(_amountCtrl.text.trim()) ?? 0;
     final desc = _descCtrl.text.trim();
 
-    final failure = await ref.read(expenseActionProvider.notifier).createExpense(
-          categoryId: _selectedCategoryId!,
-          amount: amount,
-          description: desc.isEmpty ? null : desc,
-          expenseDate: _expenseDate,
-        );
+    Failure? failure;
+    if (widget.expenseToEdit != null) {
+      failure = await ref.read(expenseActionProvider.notifier).updateExpense(
+            existingExpense: widget.expenseToEdit!,
+            categoryId: _selectedCategoryId!,
+            amount: amount,
+            description: desc.isEmpty ? null : desc,
+            expenseDate: _expenseDate,
+          );
+    } else {
+      failure = await ref.read(expenseActionProvider.notifier).createExpense(
+            categoryId: _selectedCategoryId!,
+            amount: amount,
+            description: desc.isEmpty ? null : desc,
+            expenseDate: _expenseDate,
+          );
+    }
 
     if (!mounted) return;
     setState(() => _isSubmitting = false);
@@ -104,7 +133,7 @@ class _AddExpenseBottomSheetState extends ConsumerState<AddExpenseBottomSheet> {
                 ),
               ),
               Text(
-                'Record Expense',
+                widget.expenseToEdit != null ? 'Edit Expense' : 'Record Expense',
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 16),
@@ -199,7 +228,7 @@ class _AddExpenseBottomSheetState extends ConsumerState<AddExpenseBottomSheet> {
                           color: Colors.white,
                         ),
                       )
-                    : const Text('Add Expense'),
+                    : Text(widget.expenseToEdit != null ? 'Update Expense' : 'Add Expense'),
               ),
             ],
           ),

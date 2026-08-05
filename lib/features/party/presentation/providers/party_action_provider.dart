@@ -93,4 +93,104 @@ class PartyAction extends _$PartyAction {
     state = const AsyncData(null);
     return null;
   }
+
+  Future<Failure?> updateParty({
+    required String id,
+    required String name,
+    required String type,
+    String? phone,
+  }) async {
+    state = const AsyncLoading();
+    try {
+      final repo = ref.read(partyRepositoryProvider);
+      final failure = await repo.updateParty(
+        id: id,
+        name: name,
+        type: type,
+        phone: phone,
+      );
+      if (failure == null) {
+        state = const AsyncData(null);
+      } else {
+        state = AsyncError(failure.message, StackTrace.current);
+      }
+      return failure;
+    } catch (e) {
+      state = AsyncError(e.toString(), StackTrace.current);
+      return DatabaseFailure(message: e.toString());
+    }
+  }
+
+  Future<Failure?> softDeleteParty(String id) async {
+    state = const AsyncLoading();
+    try {
+      final repo = ref.read(partyRepositoryProvider);
+      final failure = await repo.softDeleteParty(id);
+      if (failure == null) {
+        state = const AsyncData(null);
+      } else {
+        state = AsyncError(failure.message, StackTrace.current);
+      }
+      return failure;
+    } catch (e) {
+      state = AsyncError(e.toString(), StackTrace.current);
+      return DatabaseFailure(message: e.toString());
+    }
+  }
+
+  Future<Failure?> updateTransaction({
+    required String id,
+    required String type,
+    required double amount,
+    String? description,
+    List<int>? imageBytes,
+    String? fileName,
+    required DateTime entryDate,
+  }) async {
+    state = const AsyncLoading();
+    try {
+      final repo = ref.read(partyRepositoryProvider);
+      String? imagePath;
+      if (imageBytes != null && fileName != null) {
+        final uid = ref.read(supabaseClientProvider).auth.currentUser?.id;
+        if (uid != null) {
+          imagePath = await repo.uploadReceipt(uid: uid, bytes: imageBytes, fileName: fileName);
+        }
+      }
+      final failure = await repo.updateTransaction(
+        id: id,
+        type: type,
+        amount: amount,
+        description: description,
+        imagePath: imagePath,
+        entryDate: entryDate,
+      );
+      if (failure == null) {
+        state = const AsyncData(null);
+      } else {
+        state = AsyncError(failure.message, StackTrace.current);
+      }
+      return failure;
+    } catch (e) {
+      state = AsyncError(e.toString(), StackTrace.current);
+      return DatabaseFailure(message: e.toString());
+    }
+  }
+
+  Future<Failure?> softDeleteTransaction(String id) async {
+    state = const AsyncLoading();
+    try {
+      final repo = ref.read(partyRepositoryProvider);
+      final failure = await repo.softDeleteTransaction(id);
+      if (failure == null) {
+        state = const AsyncData(null);
+      } else {
+        state = AsyncError(failure.message, StackTrace.current);
+      }
+      return failure;
+    } catch (e) {
+      state = AsyncError(e.toString(), StackTrace.current);
+      return DatabaseFailure(message: e.toString());
+    }
+  }
 }

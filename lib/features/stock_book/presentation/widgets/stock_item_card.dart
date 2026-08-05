@@ -12,10 +12,14 @@ class StockItemCard extends StatelessWidget {
     super.key,
     required this.item,
     required this.onTap,
+    this.onEdit,
+    this.onDelete,
   });
 
   final StockItemEntity item;
   final VoidCallback onTap;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -124,6 +128,40 @@ class StockItemCard extends StatelessWidget {
                     ),
                 ],
               ),
+              if (onEdit != null || onDelete != null) ...[
+                const SizedBox(width: 8),
+                PopupMenuButton<String>(
+                  icon: const Icon(Icons.more_vert_rounded, size: 20),
+                  onSelected: (val) {
+                    if (val == 'edit') onEdit?.call();
+                    if (val == 'delete') onDelete?.call();
+                  },
+                  itemBuilder: (context) => [
+                    if (onEdit != null)
+                      const PopupMenuItem(
+                        value: 'edit',
+                        child: Row(
+                          children: [
+                            Icon(Icons.edit_rounded, size: 18),
+                            SizedBox(width: 8),
+                            Text('Edit'),
+                          ],
+                        ),
+                      ),
+                    if (onDelete != null)
+                      const PopupMenuItem(
+                        value: 'delete',
+                        child: Row(
+                          children: [
+                            Icon(Icons.delete_rounded, size: 18, color: AppColors.expense),
+                            SizedBox(width: 8),
+                            Text('Delete', style: TextStyle(color: AppColors.expense)),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ],
             ],
           ),
         ),

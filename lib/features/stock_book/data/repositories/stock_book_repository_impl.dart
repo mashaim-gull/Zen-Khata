@@ -87,7 +87,83 @@ class StockBookRepositoryImpl implements StockBookRepository {
       );
       return null;
     } on ServerException catch (e) {
-      return DatabaseFailure(message: e.message);
+      return ServerFailure(message: e.message);
+    } catch (e) {
+      return ServerFailure(message: e.toString());
+    }
+  }
+
+  @override
+  Future<Failure?> updateStockItem({
+    required String id,
+    required String name,
+    required String unit,
+    required double lowStockThreshold,
+    double? costPrice,
+    double? sellingPrice,
+  }) async {
+    try {
+      await _dataSource.updateStockItem(
+        id: id,
+        name: name,
+        unit: unit,
+        lowStockThreshold: lowStockThreshold,
+        costPrice: costPrice,
+        sellingPrice: sellingPrice,
+      );
+      return null;
+    } on ServerException catch (e) {
+      return ServerFailure(message: e.message);
+    } catch (e) {
+      return ServerFailure(message: e.toString());
+    }
+  }
+
+  @override
+  Future<Failure?> softDeleteStockItem(String id) async {
+    try {
+      await _dataSource.softDeleteStockItem(id);
+      return null;
+    } on ServerException catch (e) {
+      return ServerFailure(message: e.message);
+    } catch (e) {
+      return ServerFailure(message: e.toString());
+    }
+  }
+
+  @override
+  Future<Failure?> updateStockMovement({
+    required String id,
+    required String type,
+    required double quantity,
+    String? description,
+    required DateTime entryDate,
+  }) async {
+    try {
+      await _dataSource.updateStockMovement(
+        id: id,
+        type: type,
+        quantity: quantity,
+        description: description,
+        entryDate: entryDate,
+      );
+      return null;
+    } on ServerException catch (e) {
+      return ServerFailure(message: e.message);
+    } catch (e) {
+      return ServerFailure(message: e.toString());
+    }
+  }
+
+  @override
+  Future<Failure?> softDeleteStockMovement(String id) async {
+    try {
+      await _dataSource.softDeleteStockMovement(id);
+      return null;
+    } on ServerException catch (e) {
+      return ServerFailure(message: e.message);
+    } catch (e) {
+      return ServerFailure(message: e.toString());
     }
   }
 }

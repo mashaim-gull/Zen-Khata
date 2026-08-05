@@ -9,6 +9,7 @@ import 'package:intl/intl.dart';
 import '../../domain/entities/stock_item_entity.dart';
 import '../../domain/entities/stock_movement_entity.dart';
 import '../providers/stock_item_movements_provider.dart';
+import '../providers/stock_book_action_provider.dart';
 import '../widgets/stock_movement_list_item.dart';
 import '../widgets/add_stock_movement_bottom_sheet.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -63,7 +64,7 @@ class StockItemDetailScreen extends ConsumerWidget {
   }
 }
 
-class _StockDetailBody extends StatelessWidget {
+class _StockDetailBody extends ConsumerWidget {
   const _StockDetailBody({
     required this.item,
     required this.movements,
@@ -93,7 +94,7 @@ class _StockDetailBody extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final runningBalances = _calculateRunningBalances();
     final isLowStock = item.lowStockThreshold > 0 && item.currentStock <= item.lowStockThreshold;
 
@@ -174,10 +175,45 @@ class _StockDetailBody extends StatelessWidget {
             sliver: SliverList.builder(
               itemCount: movements.length,
               itemBuilder: (context, i) {
+                final m = movements[i];
                 return StockMovementListItem(
-                  movement: movements[i],
+                  movement: m,
                   runningStock: runningBalances[i],
                   unit: item.unit,
+                  onEdit: () {
+                    showAddStockMovementSheet(
+                      context,
+                      itemId: item.id,
+                      initialType: m.type,
+                      movementToEdit: m,
+                    );
+                  },
+                  onDelete: () async {
+                    final confirm = await showDialog<bool>(
+                      context: context,
+                      builder: (ctx) => AlertDialog(
+                        title: const Text('Delete Movement'),
+                        content: const Text('Are you sure you want to delete this movement?'),
+                        actions: [
+                          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+                          TextButton(
+                            onPressed: () => Navigator.pop(ctx, true),
+                            style: TextButton.styleFrom(foregroundColor: AppColors.expense),
+                            child: const Text('Delete'),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (confirm == true) {
+                      final fail = await ref.read(stockBookActionProvider.notifier).softDeleteStockMovement(
+                        itemId: item.id,
+                        movementId: m.id,
+                      );
+                      if (fail != null && context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(fail.message), backgroundColor: AppColors.expense));
+                      }
+                    }
+                  },
                 )
                     .animate()
                     .fadeIn(delay: (i * 30).ms, duration: 250.ms)
